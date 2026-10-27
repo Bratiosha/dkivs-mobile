@@ -1,0 +1,140 @@
+import { AppError, toAppError } from "@/lib/errors";
+import { readFileBytes } from "@/lib/readFileBytes";
+import { supabase } from "@/lib/supabase";
+import type { ExpenseCategory, TripExpense } from "@/types/domain";
+
+const BUCKET = "receipts";
+/** Kiek laiko galioja nuoroda į kvito nuotrauką */
+const RECEIPT_URL_TTL_SECONDS = 60 * 60;
+
+export interface NewExpenseInput {
+  tripId: string;
+  organizationId: string;
+  category: ExpenseCategory;
+  amount: number;
+  /** YYYY-MM-DD */
+  spentOn: string;
+  description: string;
+  /** Nuotrauka iš kameros ar galerijos (expo-image-picker) */
+  receipt: { uri: string; mimeType?: string | null } | null;
+}
+
+interface ExpenseRow {
+  id: string;
+  trip_id: string;
+  employee_id: string;
+  category: ExpenseCategory;
+  amount: number | string;
+  spent_on: string;
+  description: string;
+  receipt_path: string | null;
+}
+
+const extensionFor = (mimeType: string) =>
+  ({ "image/png": "png", "image/webp": "webp", "image/heic": "heic" })[
+    mimeType
+  ] ?? "jpg";
+
+/** Įkelia kvitą į <organization_id>/<trip_id>/<atsitiktinis>.<ext> */
+async function uploadReceipt(
+  organizationId: string,
+  tripId: string,
+  receipt: NonNullable<NewExpenseInput["receipt"]>,
+): Promise<string> {
+  const contentType = receipt.mimeType ?? "image/jpeg";
+  const random = Math.random().toString(36).slice(2, 10);
+  const path = `${organizationId}/${tripId}/${Date.now()}-${random}.${extensionFor(contentType)}`;
+
+  // Supabase rekomenduojamas būdas React Native: failas kaip ArrayBuffer
+  const body = await readFileBytes(receipt.uri).catch(() => null);
+  // Tuščio failo neįkeliame — kitaip kvitas „įsikeltų“, bet nesimatytų
+  if (!body || body.byteLength === 0) throw new AppError("UPLOAD_FAILED");
+  const { error } = await supabase.storage
+    .from(BUCKET)
+    .upload(path, body, { contentType });
+  if (error) throw new AppError("UPLOAD_FAILED");
+  return path;
+}
+
+export const expensesApi = {
+  /** Komandiruotės išlaidos su laikinomis nuorodomis į kvitus. */
+  async listForTrip(tripId: string): Promise<TripExpense[]> {
+    const { data, error } = await supabase
+      .from("trip_expenses")
+      .select(
+        "id, trip_id, employee_id, category, amount, spent_on, description, receipt_path",
+      )
+      .eq("trip_id", tripId)
+      .order("spent_on")
+      .order("created_at");
+    if (error) throw toAppError(error);
+    const rows = data as ExpenseRow[];
+
+    const paths = rows.flatMap((r) => (r.receipt_path ? [r.receipt_path] : []));
+    const urls = new Map<string, string>();
+    if (paths.length) {
+      const { data: signed } = await supabase.storage
+        .from(BUCKET)
+        .createSignedUrls(paths, RECEIPT_URL_TTL_SECONDS);
+      for (const s of signed ?? []) {
+        if (s.path && s.signedUrl) urls.set(s.path, s.signedUrl);
+      }
+    }
+
+    return rows.map((r) => ({
+      id: r.id,
+      tripId: r.trip_id,
+      employeeId: r.employee_id,
+      category: r.category,
+      amount: Number(r.amount),
+      spentOn: r.spent_on,
+      description: r.description,
+      receiptPath: r.receipt_path,
+      receiptUrl: r.receipt_path ? (urls.get(r.receipt_path) ?? null) : null,
+    }));
+  },
+
+  /** Prisijungusio darbuotojo visų komandiruočių išlaidų suma. */
+  async totalForEmployee(employeeId: string): Promise<number> {
+    const { data, error } = await supabase
+      .from("trip_expenses")
+      .select("amount")
+      .eq("employee_id", employeeId);
+    if (error) throw toAppError(error);
+    return (data as { amount: number | string }[]).reduce(
+      (sum, r) => sum + Number(r.amount),
+      0,
+    );
+  },
+
+  async create(input: NewExpenseInput): Promise<void> {
+    const receiptPath = input.receipt
+      ? await uploadReceipt(input.organizationId, input.tripId, input.receipt)
+      : null;
+
+    const { error } = await supabase.from("trip_expenses").insert({
+      trip_id: input.tripId,
+      category: input.category,
+      amount: input.amount,
+      spent_on: input.spentOn,
+      description: input.description,
+      receipt_path: receiptPath,
+    });
+    if (error) {
+      // Išlaida neišsaugota — kvito nuotrauka nebereikalinga
+      if (receiptPath)
+        await supabase.storage.from(BUCKET).remove([receiptPath]);
+      throw toAppError(error);
+    }
+  },
+
+  async remove(expense: TripExpense): Promise<void> {
+    const { error } = await supabase
+      .from("trip_expenses")
+      .delete()
+      .eq("id", expense.id);
+    if (error) throw toAppError(error);
+    if (expense.receiptPath)
+      await supabase.storage.from(BUCKET).remove([expense.receiptPath]);
+  },
+};

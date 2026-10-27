@@ -1,0 +1,194 @@
+import { AppError, toAppError } from "@/lib/errors";
+import { supabase } from "@/lib/supabase";
+import type { EmployeeSummary, TripRequest } from "@/types/domain";
+
+import type { ApprovalFilter, CreateTripInput } from "../types";
+
+// Du ryšiai su employees (pateikė / sprendė), todėl nurodomas FK pavadinimas
+const TRIP_SELECT = `
+  id, department_id, destination, country, purpose, description,
+  host_organization, expected_results, start_date, end_date, transport,
+  accommodation_needed, advance_needed, substitute,
+  cost_transport, cost_accommodation, cost_other, estimated_cost, notes,
+  status, decided_at, decision_comment, created_at,
+  employee:employees!trip_requests_employee_id_fkey (id, first_name, last_name, position),
+  decider:employees!trip_requests_decided_by_fkey (id, first_name, last_name, position),
+  department:departments (name)
+`;
+
+interface EmployeeRow {
+  id: string;
+  first_name: string;
+  last_name: string;
+  position: string;
+}
+
+// Be sugeneruotų Supabase tipų eilutė aprašoma ranka
+interface TripRow {
+  id: string;
+  department_id: string;
+  destination: string;
+  country: string;
+  purpose: string;
+  description: string;
+  host_organization: string;
+  expected_results: string;
+  start_date: string;
+  end_date: string;
+  transport: TripRequest["transport"];
+  accommodation_needed: boolean;
+  advance_needed: boolean;
+  substitute: string;
+  cost_transport: number | string | null;
+  cost_accommodation: number | string | null;
+  cost_other: number | string | null;
+  estimated_cost: number | string | null;
+  notes: string;
+  status: TripRequest["status"];
+  decided_at: string | null;
+  decision_comment: string | null;
+  created_at: string;
+  employee: EmployeeRow | null;
+  decider: EmployeeRow | null;
+  department: { name: string } | null;
+}
+
+// Postgres numeric gali ateiti kaip tekstas
+const toMoney = (v: number | string | null) => (v === null ? null : Number(v));
+
+const toEmployee = (row: EmployeeRow): EmployeeSummary => ({
+  id: row.id,
+  firstName: row.first_name,
+  lastName: row.last_name,
+  position: row.position,
+});
+
+const toTripRequest = (row: TripRow): TripRequest => ({
+  id: row.id,
+  // Pateikėjas visada matomas tam, kas mato prašymą (tos pačios įmonės RLS)
+  employee: row.employee
+    ? toEmployee(row.employee)
+    : { id: "", firstName: "", lastName: "", position: "" },
+  departmentId: row.department_id,
+  departmentName: row.department?.name ?? "",
+  destination: row.destination,
+  country: row.country,
+  purpose: row.purpose,
+  description: row.description,
+  hostOrganization: row.host_organization,
+  expectedResults: row.expected_results,
+  startDate: row.start_date,
+  endDate: row.end_date,
+  transport: row.transport,
+  accommodationNeeded: row.accommodation_needed,
+  advanceNeeded: row.advance_needed,
+  substitute: row.substitute,
+  costTransport: toMoney(row.cost_transport),
+  costAccommodation: toMoney(row.cost_accommodation),
+  costOther: toMoney(row.cost_other),
+  estimatedCost: toMoney(row.estimated_cost),
+  notes: row.notes,
+  status: row.status,
+  decidedBy: row.decider ? toEmployee(row.decider) : null,
+  decidedAt: row.decided_at,
+  decisionComment: row.decision_comment,
+  createdAt: row.created_at,
+});
+
+const rows = (data: unknown) => (data as TripRow[]).map(toTripRequest);
+
+export const tripsApi = {
+  /** Prisijungusio darbuotojo prašymai, naujausi viršuje. */
+  async listMine(employeeId: string): Promise<TripRequest[]> {
+    const { data, error } = await supabase
+      .from("trip_requests")
+      .select(TRIP_SELECT)
+      .eq("employee_id", employeeId)
+      .order("created_at", { ascending: false });
+    if (error) throw toAppError(error);
+    return rows(data);
+  },
+
+  /**
+   * Kitų darbuotojų prašymai tvirtinimui. Kuriuos matyti (padalinio ar visos
+   * įmonės), nusprendžia RLS; savo prašymai neįtraukiami.
+   */
+  async listForApproval(
+    employeeId: string,
+    filter: ApprovalFilter,
+  ): Promise<TripRequest[]> {
+    let query = supabase
+      .from("trip_requests")
+      .select(TRIP_SELECT)
+      .neq("employee_id", employeeId);
+    if (filter === "pending") {
+      query = query.eq("status", "pending").order("start_date");
+    } else if (filter === "approved") {
+      query = query
+        .eq("status", "approved")
+        .order("start_date", { ascending: false })
+        .limit(100);
+    } else {
+      query = query
+        .in("status", ["approved", "rejected"])
+        .order("decided_at", { ascending: false })
+        .limit(50);
+    }
+    const { data, error } = await query;
+    if (error) throw toAppError(error);
+    return rows(data);
+  },
+
+  async get(id: string): Promise<TripRequest> {
+    const { data, error } = await supabase
+      .from("trip_requests")
+      .select(TRIP_SELECT)
+      .eq("id", id)
+      .maybeSingle();
+    if (error) throw toAppError(error);
+    if (!data) throw new AppError("NOT_FOUND");
+    return toTripRequest(data as unknown as TripRow);
+  },
+
+  /**
+   * Pateikia prašymą. Darbuotoją, įmonę, padalinį ir būseną nustato DB
+   * trigeris (supabase/migrations/20261028000000_trip_requests.sql).
+   */
+  async create(input: CreateTripInput): Promise<void> {
+    const { error } = await supabase.from("trip_requests").insert({
+      destination: input.destination,
+      country: input.country,
+      purpose: input.purpose,
+      description: input.description,
+      host_organization: input.hostOrganization,
+      expected_results: input.expectedResults,
+      start_date: input.startDate,
+      end_date: input.endDate,
+      transport: input.transport,
+      accommodation_needed: input.accommodationNeeded,
+      advance_needed: input.advanceNeeded,
+      substitute: input.substitute,
+      cost_transport: input.costTransport,
+      cost_accommodation: input.costAccommodation,
+      cost_other: input.costOther,
+      notes: input.notes,
+    });
+    if (error) throw toAppError(error);
+  },
+
+  /** Vadovas / admin patvirtina arba atmeta. Teises tikrina DB funkcija. */
+  async decide(id: string, approve: boolean, comment: string): Promise<void> {
+    const { error } = await supabase.rpc("decide_trip_request", {
+      p_id: id,
+      p_approve: approve,
+      p_comment: comment,
+    });
+    if (error) throw toAppError(error);
+  },
+
+  /** Darbuotojas atšaukia savo dar nepatvirtintą prašymą. */
+  async cancel(id: string): Promise<void> {
+    const { error } = await supabase.rpc("cancel_trip_request", { p_id: id });
+    if (error) throw toAppError(error);
+  },
+};

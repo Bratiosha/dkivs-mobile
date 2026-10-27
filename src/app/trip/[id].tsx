@@ -1,0 +1,53 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
+
+import { Screen } from "@/components/layout/Screen";
+import { Alert } from "@/components/ui";
+import {
+  TripActions,
+  TripDetails,
+  TripExpenses,
+  useTrip,
+} from "@/features/trips";
+
+/** Prašymo peržiūra: visa informacija ir veiksmai (tvirtinti / atmesti / atšaukti). */
+export default function TripScreen() {
+  const router = useRouter();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { trip, error, reload } = useTrip(id);
+
+  const back = () =>
+    router.canGoBack() ? router.back() : router.replace("/trips");
+
+  return (
+    <Screen contentClassName="gap-5">
+      <Pressable
+        accessibilityRole="button"
+        onPress={back}
+        hitSlop={12}
+        className="flex-row items-center gap-1 self-start"
+      >
+        <Ionicons name="chevron-back" size={20} color="#2557D6" />
+        <Text className="text-base font-medium text-brand-600">Atgal</Text>
+      </Pressable>
+
+      {error && <Alert message={error} />}
+
+      {trip ? (
+        <>
+          <TripDetails trip={trip} />
+          <TripActions trip={trip} onChanged={reload} />
+          {/* Išlaidas galima pildyti tik patvirtintai komandiruotei */}
+          {trip.status === "approved" && <TripExpenses trip={trip} />}
+        </>
+      ) : (
+        !error && (
+          <View className="flex-1 items-center justify-center py-16">
+            <ActivityIndicator color="#2557D6" />
+          </View>
+        )
+      )}
+    </Screen>
+  );
+}

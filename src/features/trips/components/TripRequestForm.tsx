@@ -1,0 +1,228 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { Text, View } from "react-native";
+
+import { FormChoiceField } from "@/components/form/FormChoiceField";
+import { FormDateField } from "@/components/form/FormDateField";
+import { FormSwitchField } from "@/components/form/FormSwitchField";
+import { FormTextField } from "@/components/form/FormTextField";
+import { Alert, Button } from "@/components/ui";
+import { TRANSPORT_LABELS } from "@/constants/trips";
+import { getErrorMessage } from "@/lib/errors";
+import type { TransportType } from "@/types/domain";
+import { todayIso } from "@/utils/date";
+
+import { tripsApi } from "../api/tripsApi";
+import {
+  DESCRIPTION_MIN_LENGTH,
+  parseMoney,
+  tripRequestSchema,
+  type TripRequestFormValues,
+} from "../schemas";
+
+const TRANSPORT_CHOICES = (
+  Object.keys(TRANSPORT_LABELS) as TransportType[]
+).map((value) => ({ value, label: TRANSPORT_LABELS[value] }));
+
+function Section({ title }: { title: string }) {
+  return (
+    <Text className="mt-4 text-xs font-semibold uppercase tracking-wide text-ink-subtle">
+      {title}
+    </Text>
+  );
+}
+
+/** Komandiruotės prašymo forma (SR-01). */
+export function TripRequestForm({ onSubmitted }: { onSubmitted: () => void }) {
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const {
+    control,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = useForm<TripRequestFormValues>({
+    resolver: zodResolver(tripRequestSchema),
+    defaultValues: {
+      destination: "",
+      country: "Lietuva",
+      purpose: "",
+      description: "",
+      hostOrganization: "",
+      expectedResults: "",
+      startDate: "",
+      endDate: "",
+      transport: undefined,
+      accommodationNeeded: false,
+      advanceNeeded: false,
+      substitute: "",
+      costTransport: "",
+      costAccommodation: "",
+      costOther: "",
+      notes: "",
+    },
+  });
+
+  const today = todayIso();
+  // Pabaigos kalendoriuje negalima pasirinkti dienos prieš pradžią
+  const startDate = useWatch({ control, name: "startDate" });
+  const descriptionLength = useWatch({ control, name: "description" }).trim()
+    .length;
+
+  const onSubmit = handleSubmit(
+    async ({ costTransport, costAccommodation, costOther, ...values }) => {
+      setServerError(null);
+      try {
+        await tripsApi.create({
+          ...values,
+          costTransport: parseMoney(costTransport),
+          costAccommodation: parseMoney(costAccommodation),
+          costOther: parseMoney(costOther),
+        });
+        onSubmitted();
+      } catch (error) {
+        setServerError(getErrorMessage(error));
+      }
+    },
+  );
+
+  return (
+    <View className="gap-4">
+      {serverError && <Alert message={serverError} />}
+
+      <Section title="Kur ir kada" />
+      <FormTextField
+        control={control}
+        name="destination"
+        label="Miestas"
+        placeholder="pvz. Ryga"
+        icon="location-outline"
+        returnKeyType="next"
+      />
+      <FormTextField
+        control={control}
+        name="country"
+        label="Šalis"
+        placeholder="pvz. Latvija"
+        icon="flag-outline"
+        returnKeyType="next"
+      />
+      <FormDateField
+        control={control}
+        name="startDate"
+        label="Išvykimo data"
+        minimumDate={today}
+      />
+      <FormDateField
+        control={control}
+        name="endDate"
+        label="Grįžimo data"
+        minimumDate={startDate || today}
+      />
+
+      <Section title="Komandiruotės aprašymas" />
+      <FormTextField
+        control={control}
+        name="purpose"
+        label="Tikslas (trumpai)"
+        placeholder="pvz. Derybos dėl sutarties su UAB Rigas Trans"
+        maxLength={120}
+      />
+      <FormTextField
+        control={control}
+        name="description"
+        label="Išsamus aprašymas"
+        placeholder="Ką veiksite kiekvieną dieną, su kuo susitiksite, kodėl reikalinga būtent ši kelionė…"
+        hint={
+          descriptionLength < DESCRIPTION_MIN_LENGTH
+            ? `Bent ${DESCRIPTION_MIN_LENGTH} simbolių (dabar ${descriptionLength})`
+            : `${descriptionLength} simbolių`
+        }
+        multiline
+      />
+      <FormTextField
+        control={control}
+        name="hostOrganization"
+        label="Priimanti organizacija / klientas (nebūtina)"
+        placeholder="pvz. SIA Rigas Trans"
+        icon="business-outline"
+      />
+      <FormTextField
+        control={control}
+        name="expectedResults"
+        label="Laukiami rezultatai (nebūtina)"
+        placeholder="pvz. Pasirašyta 2027 m. tiekimo sutartis"
+        multiline
+      />
+
+      <Section title="Kelionė ir apgyvendinimas" />
+      <FormChoiceField
+        control={control}
+        name="transport"
+        label="Transportas"
+        choices={TRANSPORT_CHOICES}
+      />
+      <FormSwitchField
+        control={control}
+        name="accommodationNeeded"
+        label="Reikia apgyvendinimo"
+        hint="Viešbutis ar kitas nakvynės būdas"
+      />
+
+      <Section title="Numatomos išlaidos, € (nebūtina)" />
+      <FormTextField
+        control={control}
+        name="costTransport"
+        label="Kelionė"
+        placeholder="pvz. 180"
+        icon="car-outline"
+        keyboardType="decimal-pad"
+      />
+      <FormTextField
+        control={control}
+        name="costAccommodation"
+        label="Apgyvendinimas"
+        placeholder="pvz. 240"
+        icon="bed-outline"
+        keyboardType="decimal-pad"
+      />
+      <FormTextField
+        control={control}
+        name="costOther"
+        label="Kitos išlaidos"
+        placeholder="pvz. 50"
+        icon="cash-outline"
+        keyboardType="decimal-pad"
+      />
+      <FormSwitchField
+        control={control}
+        name="advanceNeeded"
+        label="Prašau avanso"
+        hint="Išlaidų dalis išmokama prieš kelionę"
+      />
+
+      <Section title="Kita" />
+      <FormTextField
+        control={control}
+        name="substitute"
+        label="Kas pavaduos (nebūtina)"
+        placeholder="pvz. Rūta Kazlauskienė"
+        icon="people-outline"
+      />
+      <FormTextField
+        control={control}
+        name="notes"
+        label="Pastabos (nebūtina)"
+        placeholder="Papildoma informacija vadovui"
+        multiline
+      />
+
+      <Button
+        title="Pateikti prašymą"
+        loading={isSubmitting}
+        onPress={() => onSubmit()}
+        className="mt-4"
+      />
+    </View>
+  );
+}
