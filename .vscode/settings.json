@@ -1,0 +1,6 @@
+{
+  // supabase/functions — Deno kodas (veikia Supabase serveryje), ne programėlė.
+  // Deno plėtinys tikrina tik šį aplanką, likusį projektą — įprastas TypeScript.
+  "deno.enablePaths": ["supabase/functions"],
+  "deno.lint": true
+}

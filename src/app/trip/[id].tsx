@@ -39,7 +39,9 @@ export default function TripScreen() {
           <TripDetails trip={trip} />
           <TripActions trip={trip} onChanged={reload} />
           {/* Išlaidas galima pildyti tik patvirtintai komandiruotei */}
-          {trip.status === "approved" && <TripExpenses trip={trip} />}
+          {trip.status === "approved" && (
+            <TripExpenses trip={trip} onChanged={reload} />
+          )}
         </>
       ) : (
         !error && (

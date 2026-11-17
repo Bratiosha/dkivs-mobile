@@ -9,7 +9,7 @@ export const USER_STATUS_LABELS: Record<UserStatus, string> = {
 export const ROLE_LABELS: Record<Role, string> = {
   employee: "Darbuotojas",
   manager: "Vadovas",
-  finance: "Finansai",
+  finance: "Buhalteris",
   admin: "Administratorius",
 };
 

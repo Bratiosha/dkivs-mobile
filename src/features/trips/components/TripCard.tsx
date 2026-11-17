@@ -2,12 +2,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 
 import { Badge } from "@/components/ui";
-import { TRIP_STATUS_LABELS } from "@/constants/trips";
+import { REPORT_STATUS_LABELS, TRIP_STATUS_LABELS } from "@/constants/trips";
 import type { TripRequest } from "@/types/domain";
 import { daysBetween, formatDateRange } from "@/utils/date";
 import { getFullName } from "@/utils/user";
 
-import { formatMoney, STATUS_TONES } from "../format";
+import { formatMoney, REPORT_STATUS_TONES, STATUS_TONES } from "../format";
 
 function Detail({
   icon,
@@ -53,10 +53,18 @@ export function TripCard({
             {trip.destination}, {trip.country}
           </Text>
         </View>
-        <Badge
-          label={TRIP_STATUS_LABELS[trip.status]}
-          tone={STATUS_TONES[trip.status]}
-        />
+        {/* Patvirtintai — ataskaitos eiga informatyvesnė už „Patvirtinta“ */}
+        {trip.status === "approved" && trip.reportStatus !== "open" ? (
+          <Badge
+            label={REPORT_STATUS_LABELS[trip.reportStatus]}
+            tone={REPORT_STATUS_TONES[trip.reportStatus]}
+          />
+        ) : (
+          <Badge
+            label={TRIP_STATUS_LABELS[trip.status]}
+            tone={STATUS_TONES[trip.status]}
+          />
+        )}
       </View>
       <Text className="text-sm text-ink" numberOfLines={2}>
         {trip.purpose}

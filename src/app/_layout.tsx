@@ -1,6 +1,6 @@
 import "../global.css";
 
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useState } from "react";
@@ -8,6 +8,10 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AppIntro } from "@/components/layout/AppIntro";
 import { useAuthStore } from "@/features/auth";
+import {
+  onNotificationTap,
+  registerForPushNotifications,
+} from "@/lib/pushNotifications";
 
 // Sisteminį splash paslepia AppIntro, kai pats nupieštas
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -27,6 +31,16 @@ export default function RootLayout() {
 
   const ready = status !== "restoring";
   const isSignedIn = status === "signedIn";
+  const canUseApp = isSignedIn && !mustChangePassword;
+
+  // Push pranešimai: įrenginio registracija ir paspaudimas → komandiruotė
+  useEffect(() => {
+    if (!canUseApp) return;
+    registerForPushNotifications();
+    return onNotificationTap((tripId) =>
+      router.push({ pathname: "/trip/[id]", params: { id: tripId } }),
+    );
+  }, [canUseApp]);
 
   return (
     <SafeAreaProvider>

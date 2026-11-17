@@ -22,6 +22,7 @@ import {
   useMyTrips,
 } from "@/features/trips";
 import { todayIso } from "@/utils/date";
+import React from "react";
 
 export default function DashboardScreen() {
   const router = useRouter();
@@ -123,11 +124,11 @@ export default function DashboardScreen() {
           ))}
 
           {myTrips.trips && upcoming.length === 0 && (
-            <Card className="h-64 gap-4">
+            <Card className="h-64 gap-4 p-2">
               <EmptyState
                 icon="airplane-outline"
                 title="Artimiausių komandiruočių nėra"
-                description="Pateikite prašymą — patvirtintą komandiruotę matysite čia."
+                description="Pateikite prašymą - patvirtintą komandiruotę matysite čia."
               />
               <Button
                 title="Naujas prašymas"

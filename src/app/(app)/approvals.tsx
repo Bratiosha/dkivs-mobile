@@ -15,9 +15,15 @@ import {
 } from "@/features/trips";
 import { cn } from "@/utils/cn";
 
-const FILTERS: { value: ApprovalFilter; label: string }[] = [
+const APPROVER_FILTERS: { value: ApprovalFilter; label: string }[] = [
   { value: "pending", label: "Laukia sprendimo" },
   { value: "decided", label: "Išspręsti" },
+];
+
+const FINANCE_FILTERS: { value: ApprovalFilter; label: string }[] = [
+  { value: "report_submitted", label: "Laukia patikrinimo" },
+  { value: "report_verified", label: "Laukia apmokėjimo" },
+  { value: "approved", label: "Visos" },
 ];
 
 const EMPTY: Record<ApprovalFilter, { title: string; description: string }> = {
@@ -35,6 +41,14 @@ const EMPTY: Record<ApprovalFilter, { title: string; description: string }> = {
     description:
       "Čia matysite patvirtintas komandiruotes su darbuotojų išlaidomis ir kvitais.",
   },
+  report_submitted: {
+    title: "Nėra ataskaitų patikrinimui",
+    description: "Kai darbuotojai pateiks išlaidų ataskaitas, jos atsiras čia.",
+  },
+  report_verified: {
+    title: "Nėra laukiančių apmokėjimo",
+    description: "Čia matysite patikrintas, bet dar neapmokėtas ataskaitas.",
+  },
 };
 
 /**
@@ -45,9 +59,8 @@ export default function ApprovalsScreen() {
   const router = useRouter();
   const { user, department, organization } = useSession();
   const canApprove = APPROVER_ROLES.includes(user.role);
-  const [filter, setFilter] = useState<ApprovalFilter>(
-    canApprove ? "pending" : "approved",
-  );
+  const filters = canApprove ? APPROVER_FILTERS : FINANCE_FILTERS;
+  const [filter, setFilter] = useState<ApprovalFilter>(filters[0].value);
   const { trips, error, refreshing, refresh } = useApprovalTrips(filter);
 
   // Apsauga ir nuo tiesioginio maršruto atidarymo
@@ -82,12 +95,13 @@ export default function ApprovalsScreen() {
             />
             {!canApprove && (
               <Text className="text-sm leading-5 text-ink-muted">
-                Patvirtintos komandiruotės. Atidarykite, kad matytumėte
-                darbuotojo išlaidas ir kvitų nuotraukas.
+                Darbuotojų išlaidų ataskaitos. Atidarykite, kad matytumėte
+                išlaidas, kvitų nuotraukas ir pažymėtumėte patikrinta ar
+                apmokėta.
               </Text>
             )}
-            <View className={cn("flex-row gap-2", !canApprove && "hidden")}>
-              {FILTERS.map((f) => (
+            <View className="flex-row flex-wrap gap-2">
+              {filters.map((f) => (
                 <Pressable
                   key={f.value}
                   accessibilityRole="tab"

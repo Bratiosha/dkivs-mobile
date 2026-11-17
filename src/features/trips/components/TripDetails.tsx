@@ -8,6 +8,8 @@ import { daysBetween, formatDateRange } from "@/utils/date";
 import { getFullName } from "@/utils/user";
 
 import { formatDateTime, formatMoney, STATUS_TONES } from "../format";
+import { usePerDiemRates } from "../hooks/usePerDiemRates";
+import { calculatePerDiem } from "../perDiem";
 
 function Field({ label, value }: { label: string; value: string }) {
   if (!value) return null;
@@ -44,6 +46,7 @@ const yesNo = (value: boolean) => (value ? "Taip" : "Ne");
 export function TripDetails({ trip }: { trip: TripRequest }) {
   const days = daysBetween(trip.startDate, trip.endDate);
   const hasCosts = trip.estimatedCost !== null;
+  const perDiem = calculatePerDiem(trip, usePerDiemRates());
 
   return (
     <View className="gap-5">
@@ -110,6 +113,14 @@ export function TripDetails({ trip }: { trip: TripRequest }) {
           </>
         ) : (
           <Field label="Numatomos išlaidos" value="Nenurodyta" />
+        )}
+        {perDiem && (
+          <Field
+            label={
+              perDiem.locked ? "Dienpinigiai" : "Dienpinigiai (maks. norma)"
+            }
+            value={`${perDiem.days} d. × ${formatMoney(perDiem.rate)} = ${formatMoney(perDiem.amount)}${perDiem.usedFallback ? " (kita valstybė)" : ""}`}
+          />
         )}
         <Field label="Prašo avanso" value={yesNo(trip.advanceNeeded)} />
       </SectionCard>

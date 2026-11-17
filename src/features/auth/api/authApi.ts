@@ -1,4 +1,5 @@
 import { AppError, toAppError } from "@/lib/errors";
+import { unregisterPushNotifications } from "@/lib/pushNotifications";
 import { supabase } from "@/lib/supabase";
 import type { Department, Organization, Session, User } from "@/types/domain";
 
@@ -120,6 +121,8 @@ export const authApi = {
   },
 
   async logout(): Promise<void> {
+    // Kol dar prisijungę — kitaip DB nebeleistų ištrinti įrenginio
+    await unregisterPushNotifications();
     await supabase.auth.signOut();
   },
 };

@@ -13,6 +13,10 @@ import type { TripExpense, TripRequest } from "@/types/domain";
 import { expensesApi } from "../api/expensesApi";
 import { formatMoney } from "../format";
 import { ExpenseForm } from "./ExpenseForm";
+import { usePerDiemRates } from "../hooks/usePerDiemRates";
+import { calculatePerDiem } from "../perDiem";
+import { ReportPdfButton } from "./ReportPdfButton";
+import { ReportStatusCard } from "./ReportStatusCard";
 
 /** Kvito peržiūra per visą ekraną. */
 function ReceiptViewer({
@@ -143,10 +147,21 @@ function ExpenseRow({
 /**
  * Faktinės komandiruotės išlaidos su kvitais. Darbuotojas prideda prie
  * savo patvirtintos komandiruotės; vadovas, admin ir finansai mato.
+ * Pateikus ataskaitą buhalterijai, išlaidos užrakinamos.
  */
-export function TripExpenses({ trip }: { trip: TripRequest }) {
+export function TripExpenses({
+  trip,
+  onChanged,
+}: {
+  trip: TripRequest;
+  /** Pasikeitė ataskaitos būsena — reikia perkrauti komandiruotę */
+  onChanged: () => void;
+}) {
   const { user } = useSession();
   const isOwner = trip.employee.id === user.id;
+  const canEdit =
+    isOwner &&
+    (trip.reportStatus === "open" || trip.reportStatus === "returned");
   const [expenses, setExpenses] = useState<TripExpense[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -178,6 +193,8 @@ export function TripExpenses({ trip }: { trip: TripRequest }) {
   };
 
   const total = (expenses ?? []).reduce((sum, e) => sum + e.amount, 0);
+  const rates = usePerDiemRates();
+  const perDiem = calculatePerDiem(trip, rates);
   const withoutReceipt = (expenses ?? []).filter((e) => !e.receiptPath).length;
 
   return (
@@ -204,6 +221,33 @@ export function TripExpenses({ trip }: { trip: TripRequest }) {
             </View>
           )}
         </View>
+        {perDiem && (
+          <View className="gap-2 rounded-2xl bg-surface-muted p-3">
+            <View className="flex-row justify-between gap-3">
+              <Text className="flex-1 text-sm text-ink-muted">
+                Dienpinigiai: {perDiem.days} d. × {formatMoney(perDiem.rate)}
+                {perDiem.usedFallback ? " (kita valstybė)" : ""}
+              </Text>
+              <Text className="text-sm font-medium text-ink">
+                {formatMoney(perDiem.amount)}
+              </Text>
+            </View>
+            <View className="flex-row justify-between gap-3">
+              <Text className="flex-1 text-sm font-semibold text-ink">
+                Iš viso atlyginti
+              </Text>
+              <Text className="text-base font-bold text-ink">
+                {formatMoney(total + perDiem.amount)}
+              </Text>
+            </View>
+            {!perDiem.locked && (
+              <Text className="text-xs text-ink-subtle">
+                Pagal maksimalias normas (Vyriausybės nutarimas Nr. 526).
+                Užfiksuojama pateikus ataskaitą.
+              </Text>
+            )}
+          </View>
+        )}
         {withoutReceipt > 0 && (
           <Alert
             tone="info"
@@ -222,18 +266,18 @@ export function TripExpenses({ trip }: { trip: TripRequest }) {
           <ExpenseRow
             key={expense.id}
             expense={expense}
-            canDelete={isOwner}
+            canDelete={canEdit}
             onOpenReceipt={setReceiptUrl}
             onDelete={() => remove(expense)}
           />
         ))}
 
-        {isOwner && !adding && (
+        {canEdit && !adding && (
           <Button title="Pridėti išlaidą" onPress={() => setAdding(true)} />
         )}
       </Card>
 
-      {adding && (
+      {canEdit && adding && (
         <ExpenseForm
           trip={trip}
           onCancel={() => setAdding(false)}
@@ -242,6 +286,17 @@ export function TripExpenses({ trip }: { trip: TripRequest }) {
             load();
           }}
         />
+      )}
+
+      {expenses && (
+        <ReportStatusCard
+          trip={trip}
+          expenseCount={expenses.length}
+          onChanged={onChanged}
+        />
+      )}
+      {expenses && expenses.length > 0 && (
+        <ReportPdfButton trip={trip} expenses={expenses} perDiem={perDiem} />
       )}
 
       <ReceiptViewer url={receiptUrl} onClose={() => setReceiptUrl(null)} />

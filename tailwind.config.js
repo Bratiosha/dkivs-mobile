@@ -2,6 +2,9 @@
 module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
   presets: [require("nativewind/preset")],
+  // Programėlė tik šviesi. „class“ (ne numatytasis „media“), nes kitaip
+  // NativeWind naršyklėje meta „Cannot manually set color scheme“ klaidą
+  darkMode: "class",
   theme: {
     extend: {
       colors: {

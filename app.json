@@ -15,7 +15,8 @@
         "foregroundImage": "./assets/icon-android-foreground.png",
         "monochromeImage": "./assets/icon-android-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.banancikas.dkivsmobile"
     },
     "web": {
       "favicon": "./assets/icon-favicon.png",
@@ -37,13 +38,21 @@
       ],
       "@react-native-community/datetimepicker",
       [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon-notification.png",
+          "color": "#2557D6"
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "cameraPermission": "Kamera naudojama nufotografuoti komandiruotės išlaidų kvitus.",
           "photosPermission": "Galerija naudojama pasirinkti komandiruotės išlaidų kvitų nuotraukas.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true

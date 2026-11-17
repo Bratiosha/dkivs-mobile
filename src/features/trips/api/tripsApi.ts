@@ -1,4 +1,5 @@
 import { AppError, toAppError } from "@/lib/errors";
+import { notifyTripEvent } from "@/lib/notify";
 import { supabase } from "@/lib/supabase";
 import type { EmployeeSummary, TripRequest } from "@/types/domain";
 
@@ -11,8 +12,11 @@ const TRIP_SELECT = `
   accommodation_needed, advance_needed, substitute,
   cost_transport, cost_accommodation, cost_other, estimated_cost, notes,
   status, decided_at, decision_comment, created_at,
+  report_status, report_submitted_at, report_reviewed_at, report_comment, paid_at,
+  per_diem_days, per_diem_rate, per_diem_amount,
   employee:employees!trip_requests_employee_id_fkey (id, first_name, last_name, position),
   decider:employees!trip_requests_decided_by_fkey (id, first_name, last_name, position),
+  reviewer:employees!trip_requests_report_reviewed_by_fkey (id, first_name, last_name, position),
   department:departments (name)
 `;
 
@@ -48,8 +52,17 @@ interface TripRow {
   decided_at: string | null;
   decision_comment: string | null;
   created_at: string;
+  report_status: TripRequest["reportStatus"];
+  report_submitted_at: string | null;
+  report_reviewed_at: string | null;
+  report_comment: string | null;
+  paid_at: string | null;
+  per_diem_days: number | null;
+  per_diem_rate: number | string | null;
+  per_diem_amount: number | string | null;
   employee: EmployeeRow | null;
   decider: EmployeeRow | null;
+  reviewer: EmployeeRow | null;
   department: { name: string } | null;
 }
 
@@ -92,6 +105,15 @@ const toTripRequest = (row: TripRow): TripRequest => ({
   decidedBy: row.decider ? toEmployee(row.decider) : null,
   decidedAt: row.decided_at,
   decisionComment: row.decision_comment,
+  reportStatus: row.report_status,
+  reportSubmittedAt: row.report_submitted_at,
+  reportReviewedBy: row.reviewer ? toEmployee(row.reviewer) : null,
+  reportReviewedAt: row.report_reviewed_at,
+  reportComment: row.report_comment,
+  paidAt: row.paid_at,
+  perDiemDays: row.per_diem_days,
+  perDiemRate: toMoney(row.per_diem_rate),
+  perDiemAmount: toMoney(row.per_diem_amount),
   createdAt: row.created_at,
 });
 
@@ -128,6 +150,15 @@ export const tripsApi = {
         .eq("status", "approved")
         .order("start_date", { ascending: false })
         .limit(100);
+    } else if (filter === "report_submitted" || filter === "report_verified") {
+      // Finansams: ataskaitos, laukiančios patikrinimo / apmokėjimo
+      query = query
+        .eq("status", "approved")
+        .eq(
+          "report_status",
+          filter === "report_submitted" ? "submitted" : "verified",
+        )
+        .order("report_submitted_at");
     } else {
       query = query
         .in("status", ["approved", "rejected"])
@@ -155,25 +186,30 @@ export const tripsApi = {
    * trigeris (supabase/migrations/20261028000000_trip_requests.sql).
    */
   async create(input: CreateTripInput): Promise<void> {
-    const { error } = await supabase.from("trip_requests").insert({
-      destination: input.destination,
-      country: input.country,
-      purpose: input.purpose,
-      description: input.description,
-      host_organization: input.hostOrganization,
-      expected_results: input.expectedResults,
-      start_date: input.startDate,
-      end_date: input.endDate,
-      transport: input.transport,
-      accommodation_needed: input.accommodationNeeded,
-      advance_needed: input.advanceNeeded,
-      substitute: input.substitute,
-      cost_transport: input.costTransport,
-      cost_accommodation: input.costAccommodation,
-      cost_other: input.costOther,
-      notes: input.notes,
-    });
+    const { data, error } = await supabase
+      .from("trip_requests")
+      .insert({
+        destination: input.destination,
+        country: input.country,
+        purpose: input.purpose,
+        description: input.description,
+        host_organization: input.hostOrganization,
+        expected_results: input.expectedResults,
+        start_date: input.startDate,
+        end_date: input.endDate,
+        transport: input.transport,
+        accommodation_needed: input.accommodationNeeded,
+        advance_needed: input.advanceNeeded,
+        substitute: input.substitute,
+        cost_transport: input.costTransport,
+        cost_accommodation: input.costAccommodation,
+        cost_other: input.costOther,
+        notes: input.notes,
+      })
+      .select("id")
+      .single();
     if (error) throw toAppError(error);
+    notifyTripEvent("trip_submitted", data.id);
   },
 
   /** Vadovas / admin patvirtina arba atmeta. Teises tikrina DB funkcija. */
@@ -184,6 +220,29 @@ export const tripsApi = {
       p_comment: comment,
     });
     if (error) throw toAppError(error);
+    notifyTripEvent("trip_decided", id);
+  },
+
+  /** Darbuotojas pateikia išlaidų ataskaitą buhalteriui; išlaidos užrakinamos. */
+  async submitReport(id: string): Promise<void> {
+    const { error } = await supabase.rpc("submit_trip_report", { p_id: id });
+    if (error) throw toAppError(error);
+    notifyTripEvent("report_submitted", id);
+  },
+
+  /** Finansai / admin: patikrinti, grąžinti taisyti arba pažymėti apmokėta. */
+  async reviewReport(
+    id: string,
+    action: "verify" | "return" | "pay",
+    comment = "",
+  ): Promise<void> {
+    const { error } = await supabase.rpc("review_trip_report", {
+      p_id: id,
+      p_action: action,
+      p_comment: comment,
+    });
+    if (error) throw toAppError(error);
+    notifyTripEvent("report_reviewed", id);
   },
 
   /** Darbuotojas atšaukia savo dar nepatvirtintą prašymą. */

@@ -22,7 +22,8 @@ export interface CreateTripInput {
 }
 
 /**
- * Tvirtinimų sąrašo filtras: pending / decided — vadovams,
- * approved — finansams (išlaidų tikrinimui).
+ * Tvirtinimų sąrašo filtras: pending / decided — vadovams;
+ * report_submitted / report_verified / approved — finansams.
  */
-export type ApprovalFilter = "pending" | "decided" | "approved";
+export type ApprovalFilter =
+  "pending" | "decided" | "approved" | "report_submitted" | "report_verified";

@@ -4,4 +4,9 @@ export { Badge } from "./Badge";
 export { Button } from "./Button";
 export { Card } from "./Card";
 export { DateField, type DateFieldProps } from "./DateField";
+export {
+  SelectField,
+  type SelectFieldProps,
+  type SelectOption,
+} from "./SelectField";
 export { TextField, type TextFieldProps } from "./TextField";

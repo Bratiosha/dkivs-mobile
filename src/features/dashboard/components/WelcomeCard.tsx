@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 
 import { ROLE_LABELS } from "@/constants/roles";
 import type { Session } from "@/types/domain";
+import React from "react";
 
 export function WelcomeCard({ session }: { session: Session }) {
   const { user, organization, department } = session;
@@ -11,7 +12,9 @@ export function WelcomeCard({ session }: { session: Session }) {
     <View className="gap-4 rounded-3xl bg-brand-600 p-5">
       <View className="gap-1">
         <Text className="text-sm text-brand-100">Sveiki sugrįžę,</Text>
-        <Text className="text-2xl font-bold text-white">{user.firstName}</Text>
+        <Text className="text-2xl font-bold text-white">
+          {user.firstName} {user.lastName}
+        </Text>
       </View>
 
       <View className="gap-2 rounded-2xl bg-brand-700 p-4">

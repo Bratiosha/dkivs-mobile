@@ -29,17 +29,54 @@ Backend'as — [Supabase](https://supabase.com) (Postgres + Auth).
    4. `supabase/migrations/20261029000000_trip_details_approval.sql`
    5. `supabase/migrations/20261030000000_company_admin.sql`
    6. `supabase/migrations/20261031000000_trip_expenses.sql`
-   7. `supabase/seed.sql` (tik testiniams duomenims)
+   7. `supabase/migrations/20261101000000_reports_notifications.sql`
+   8. `supabase/migrations/20261102000000_per_diem.sql`
+   9. `supabase/seed.sql` (tik testiniams duomenims)
 3. **Authentication → Sign In / Providers**: išjunkite **Allow new users to sign up** (paskyras kuria tik vadovai per Edge Function).
-4. Įkelkite Edge Functions (`create-employee` ir `reset-employee-password`):
+4. Įkelkite Edge Functions (`create-employee`, `reset-employee-password`, `notify`):
    ```bash
    npx supabase login
    npx supabase functions deploy create-employee --no-verify-jwt --project-ref <projekto-ref>
    npx supabase functions deploy reset-employee-password --no-verify-jwt --project-ref <projekto-ref>
+   npx supabase functions deploy notify --no-verify-jwt --project-ref <projekto-ref>
    ```
    `<projekto-ref>` — dalis iš `EXPO_PUBLIC_SUPABASE_URL` prieš `.supabase.co`. JWT tikrina pati funkcija.
    Arba per Dashboard → Edge Functions → Deploy a new function → Via Editor (išjunkite JWT tikrinimą).
 5. Perkraukite `npx expo start --clear` (env kintamieji nuskaitomi paleidžiant).
+
+## Push pranešimai (Android)
+
+Veikia tik development / production build'e (ne Expo Go). Android'ui reikia Firebase:
+
+1. [Firebase Console](https://console.firebase.google.com) → sukurkite projektą → **Add app → Android**, package `com.banancikas.dkivsmobile`.
+2. Atsisiųskite `google-services.json` į projekto šaknį ir `app.json` → `expo.android` pridėkite `"googleServicesFile": "./google-services.json"`.
+3. Firebase **Project settings → Service accounts → Generate new private key**. Šio failo NEDĖKITE į projektą.
+4. [expo.dev](https://expo.dev) → projektas → **Credentials → Android → FCM V1 service account key → Add** ir įkelkite 3 žingsnio failą.
+5. Iš naujo: `npx eas-cli@latest build --profile development --platform android`.
+
+| Įvykis                        | Kas gauna pranešimą                        |
+| ----------------------------- | ------------------------------------------ |
+| Pateiktas prašymas            | padalinio vadovas (nėra — admin)           |
+| Prašymas patvirtintas/atmestas | darbuotojas                               |
+| Pateikta išlaidų ataskaita    | buhalteris (nėra — admin)                  |
+| Ataskaita patikrinta / grąžinta / apmokėta | darbuotojas                   |
+
+## Išlaidų ataskaita
+
+Patvirtintai komandiruotei: darbuotojas prideda išlaidas su kvitais → **Pateikti ataskaitą** (išlaidos užrakinamos) → buhalteris **Patikrinta** arba **Grąžinti taisyti** (su komentaru) → **Apmokėta**.
+
+## Dienpinigiai
+
+Skaičiuojama automatiškai: komandiruotės dienos (su išvykimo ir grįžimo diena) × maksimali šalies norma pagal LR Vyriausybės nutarimą Nr. 526 (2023-06-28 red. Nr. 504). Šalies nėra sąraše — „Kita valstybė“ (33 €). Pateikus ataskaitą suma užfiksuojama.
+
+Normos — lentelėje `per_diem_rates`. Pasikeitus nutarimui, atnaujinkite SQL Editor'iuje, pvz.:
+```sql
+update per_diem_rates set amount = 46 where country = 'Latvija';
+```
+
+## Avansinė apyskaita (PDF)
+
+Komandiruotė → **Avansinė apyskaita (PDF)**: darbuotojas, komandiruotė, išlaidų lentelė, dienpinigiai, suma atlyginti, parašų vietos ir kiekvienas kvitas atskirame lape. Telefone — dalijimosi langas (išsaugoti, el. paštas), naršyklėje — spausdinimas → „Išsaugoti kaip PDF“.
 
 ## Nauja įmonė
 
@@ -64,7 +101,7 @@ Laikinas slaptažodis visiems: `Laikinas123`. Prisijungus pirmą kartą program�
 | ------------------ | ------------ | ---------------------- |
 | jonas@baltlog.lt   | Darbuotojas  | UAB Baltijos logistika |
 | ruta@baltlog.lt    | Vadovė       | UAB Baltijos logistika |
-| egle@baltlog.lt    | Finansai     | UAB Baltijos logistika |
+| egle@baltlog.lt    | Buhalteris   | UAB Baltijos logistika |
 | admin@baltlog.lt   | Admin        | UAB Baltijos logistika |
 | tomas@jurutech.lt  | Darbuotojas  | UAB Jūrų technika      |
 | mantas@baltlog.lt  | Darbuotojas  | UAB Baltijos logistika |

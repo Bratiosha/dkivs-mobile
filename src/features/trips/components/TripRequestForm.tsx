@@ -1,10 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Text, View } from "react-native";
 
 import { FormChoiceField } from "@/components/form/FormChoiceField";
 import { FormDateField } from "@/components/form/FormDateField";
+import { FormSelectField } from "@/components/form/FormSelectField";
 import { FormSwitchField } from "@/components/form/FormSwitchField";
 import { FormTextField } from "@/components/form/FormTextField";
 import { Alert, Button } from "@/components/ui";
@@ -14,6 +15,9 @@ import type { TransportType } from "@/types/domain";
 import { todayIso } from "@/utils/date";
 
 import { tripsApi } from "../api/tripsApi";
+import { formatMoney } from "../format";
+import { usePerDiemRates } from "../hooks/usePerDiemRates";
+import { calculatePerDiem } from "../perDiem";
 import {
   DESCRIPTION_MIN_LENGTH,
   parseMoney,
@@ -69,6 +73,35 @@ export function TripRequestForm({ onSubmitted }: { onSubmitted: () => void }) {
   const descriptionLength = useWatch({ control, name: "description" }).trim()
     .length;
 
+  const rates = usePerDiemRates();
+  const countryOptions = useMemo(
+    () =>
+      (rates ?? []).map((r) => ({
+        value: r.country,
+        label: r.country,
+        hint: formatMoney(r.amount),
+      })),
+    [rates],
+  );
+  const [country, endDate] = useWatch({
+    control,
+    name: ["country", "endDate"],
+  });
+  const perDiem =
+    startDate && endDate && endDate >= startDate
+      ? calculatePerDiem(
+          {
+            country,
+            startDate,
+            endDate,
+            perDiemDays: null,
+            perDiemRate: null,
+            perDiemAmount: null,
+          },
+          rates,
+        )
+      : null;
+
   const onSubmit = handleSubmit(
     async ({ costTransport, costAccommodation, costOther, ...values }) => {
       setServerError(null);
@@ -99,14 +132,25 @@ export function TripRequestForm({ onSubmitted }: { onSubmitted: () => void }) {
         icon="location-outline"
         returnKeyType="next"
       />
-      <FormTextField
-        control={control}
-        name="country"
-        label="Šalis"
-        placeholder="pvz. Latvija"
-        icon="flag-outline"
-        returnKeyType="next"
-      />
+      {rates ? (
+        <FormSelectField
+          control={control}
+          name="country"
+          label="Šalis"
+          icon="flag-outline"
+          options={countryOptions}
+          hint="Pagal šalį skaičiuojami dienpinigiai"
+        />
+      ) : (
+        // Normos dar neįkeltos (pvz. nėra ryšio) — galima įvesti ranka
+        <FormTextField
+          control={control}
+          name="country"
+          label="Šalis"
+          placeholder="pvz. Latvija"
+          icon="flag-outline"
+        />
+      )}
       <FormDateField
         control={control}
         name="startDate"
@@ -119,6 +163,12 @@ export function TripRequestForm({ onSubmitted }: { onSubmitted: () => void }) {
         label="Grįžimo data"
         minimumDate={startDate || today}
       />
+      {perDiem && (
+        <Alert
+          tone="info"
+          message={`Dienpinigiai: ${perDiem.days} d. × ${formatMoney(perDiem.rate)} = ${formatMoney(perDiem.amount)} (maksimali norma)`}
+        />
+      )}
 
       <Section title="Komandiruotės aprašymas" />
       <FormTextField

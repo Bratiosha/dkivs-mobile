@@ -84,9 +84,45 @@ export interface TripRequest {
   /** ISO data */
   decidedAt: string | null;
   decisionComment: string | null;
+  /** Išlaidų ataskaitos būsena (tik patvirtintai komandiruotei) */
+  reportStatus: ReportStatus;
+  /** ISO data */
+  reportSubmittedAt: string | null;
+  reportReviewedBy: EmployeeSummary | null;
+  /** ISO data */
+  reportReviewedAt: string | null;
+  /** Buhalterio komentaras (pvz. kodėl grąžinta) */
+  reportComment: string | null;
+  /** ISO data */
+  paidAt: string | null;
+  /**
+   * Dienpinigiai, užfiksuoti pateikiant ataskaitą (null — dar nepateikta,
+   * tada skaičiuojama pagal dabartines normas).
+   */
+  perDiemDays: number | null;
+  perDiemRate: number | null;
+  perDiemAmount: number | null;
   /** ISO data */
   createdAt: string;
 }
+
+/** Maksimali dienpinigių norma šaliai (Vyriausybės nutarimas Nr. 526). */
+export interface PerDiemRate {
+  /** Trumpas pavadinimas, saugomas TripRequest.country */
+  country: string;
+  officialName: string;
+  /** Eurais per dieną */
+  amount: number;
+  /** „Kita valstybė“ — šalims, kurių sąraše nėra */
+  isFallback: boolean;
+}
+
+/**
+ * open — pildoma; submitted — pateikta buhalteriui; returned — grąžinta
+ * taisyti; verified — patikrinta; paid — apmokėta.
+ */
+export type ReportStatus =
+  "open" | "submitted" | "returned" | "verified" | "paid";
 
 export type ExpenseCategory =
   "transport" | "fuel" | "accommodation" | "meals" | "other";

@@ -1,4 +1,15 @@
-import type { TripStatus } from "@/types/domain";
+import type { ReportStatus, TripStatus } from "@/types/domain";
+
+export const REPORT_STATUS_TONES: Record<
+  ReportStatus,
+  "brand" | "success" | "danger" | "neutral"
+> = {
+  open: "neutral",
+  submitted: "brand",
+  returned: "danger",
+  verified: "success",
+  paid: "success",
+};
 
 /** 1234.5 → „1234,50 €“ */
 export const formatMoney = (value: number) =>

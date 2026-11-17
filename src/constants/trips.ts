@@ -1,8 +1,17 @@
 import type {
   ExpenseCategory,
+  ReportStatus,
   TransportType,
   TripStatus,
 } from "@/types/domain";
+
+export const REPORT_STATUS_LABELS: Record<ReportStatus, string> = {
+  open: "Pildoma",
+  submitted: "Laukia patikrinimo",
+  returned: "Grąžinta taisyti",
+  verified: "Patikrinta",
+  paid: "Apmokėta",
+};
 
 export const EXPENSE_CATEGORY_LABELS: Record<ExpenseCategory, string> = {
   transport: "Kelionė (bilietai, taksi)",

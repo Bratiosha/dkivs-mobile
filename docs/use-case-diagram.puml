@@ -1,0 +1,87 @@
+@startuml DKIVS panaudojimo atvejai
+' DKIVS mobiliosios programėlės panaudojimo atvejų diagrama.
+' Peržiūrėti / eksportuoti PNG: https://www.plantuml.com/plantuml arba
+' VS Code plėtinys „PlantUML“.
+
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #EEF3FF
+  BorderColor #0F172A
+}
+skinparam actorStyle default
+
+actor "Darbuotojas" as D
+actor "Vadovas" as V
+actor "Buhalteris" as B
+actor "Administratorius" as A
+actor "Sistemos\nadministratorius" as SA
+actor "Pranešimų tarnyba\n(Expo Push / FCM)" as PT <<sistema>>
+
+V --|> D
+B --|> D
+A --|> V
+A --|> B
+
+rectangle "DKIVS mobilioji programėlė" {
+  usecase "Prisijungti" as PA01
+  usecase "Pakeisti laikiną\nslaptažodį" as PA02
+  usecase "Keisti slaptažodį" as PA03
+  usecase "Pateikti komandiruotės\nprašymą" as PA04
+  usecase "Apskaičiuoti\ndienpinigius" as PA05
+  usecase "Peržiūrėti savo\nkomandiruotes" as PA06
+  usecase "Atšaukti prašymą" as PA07
+  usecase "Pateikti išlaidų\nataskaitą" as PA08
+  usecase "Pridėti išlaidą" as PA09
+  usecase "Nufotografuoti\nkvitą" as PA10
+  usecase "Generuoti avansinę\napyskaitą (PDF)" as PA11
+  usecase "Gauti pranešimus" as PA12
+
+  usecase "Peržiūrėti padalinio\nprašymus" as PA13
+  usecase "Patvirtinti arba\natmesti prašymą" as PA14
+  usecase "Peržiūrėti darbuotojų\nsąrašą" as PA15
+  usecase "Kurti darbuotoją" as PA16
+  usecase "Atkurti darbuotojo\nslaptažodį" as PA17
+  usecase "Generuoti laikiną\nslaptažodį" as PA18
+
+  usecase "Peržiūrėti išlaidų\nataskaitas ir kvitus" as PA19
+  usecase "Patikrinti arba\ngrąžinti ataskaitą" as PA20
+  usecase "Pažymėti apmokėta" as PA21
+
+  usecase "Keisti darbuotojo rolę,\npadalinį, blokuoti" as PA22
+  usecase "Sukurti įmonę ir\njos administratorių" as PA23
+}
+
+D -- PA01
+D -- PA03
+D -- PA04
+D -- PA06
+D -- PA07
+D -- PA08
+D -- PA09
+D -- PA11
+D -- PA12
+
+V -- PA13
+V -- PA14
+V -- PA15
+V -- PA16
+V -- PA17
+
+PA19 -- B
+PA20 -- B
+PA21 -- B
+
+PA22 -- A
+PA23 -- SA
+PA12 -- PT
+
+PA02 .> PA01 : <<extend>>
+PA04 .> PA05 : <<include>>
+PA08 .> PA05 : <<include>>
+PA10 .> PA09 : <<extend>>
+PA16 .> PA18 : <<include>>
+PA17 .> PA18 : <<include>>
+
+@enduml
