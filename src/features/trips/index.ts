@@ -1,6 +1,7 @@
 // Viešoji trips modulio sąsaja — kiti moduliai importuoja tik iš čia.
 export { TripActions } from "./components/TripActions";
 export { TripCard } from "./components/TripCard";
+export { TripFilters } from "./components/TripFilters";
 export { TripDetails } from "./components/TripDetails";
 export { TripExpenses } from "./components/TripExpenses";
 export { TripRequestForm } from "./components/TripRequestForm";
@@ -14,4 +15,10 @@ export { usePerDiemRates } from "./hooks/usePerDiemRates";
 export { formatMoney } from "./format";
 export { calculatePerDiem } from "./perDiem";
 export { balanceLabel, calculateSettlement } from "./settlement";
+export {
+  EMPTY_SEARCH,
+  filterTrips,
+  isSearchActive,
+  type TripSearch,
+} from "./search";
 export type { ApprovalFilter } from "./types";

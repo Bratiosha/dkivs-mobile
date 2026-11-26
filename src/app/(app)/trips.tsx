@@ -1,20 +1,35 @@
 import { useRouter } from "expo-router";
+import { useMemo, useState } from "react";
 import { FlatList, RefreshControl, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/layout/EmptyState";
 import { ScreenTitle } from "@/components/layout/ScreenTitle";
 import { Alert, Button } from "@/components/ui";
-import { TripCard, useMyTrips } from "@/features/trips";
+import {
+  EMPTY_SEARCH,
+  filterTrips,
+  isSearchActive,
+  TripCard,
+  TripFilters,
+  useMyTrips,
+  type TripSearch,
+} from "@/features/trips";
 
 export default function TripsScreen() {
   const router = useRouter();
   const { trips, error, refreshing, refresh } = useMyTrips();
+  const [search, setSearch] = useState<TripSearch>(EMPTY_SEARCH);
+  const shown = useMemo(
+    () => (trips ? filterTrips(trips, search) : []),
+    [trips, search],
+  );
+  const searching = isSearchActive(search);
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-surface-muted">
       <FlatList
-        data={trips ?? []}
+        data={shown}
         keyExtractor={(trip) => trip.id}
         renderItem={({ item }) => (
           <TripCard
@@ -38,11 +53,24 @@ export default function TripsScreen() {
               title="Naujas prašymas"
               onPress={() => router.push("/new-trip")}
             />
+            {trips && trips.length > 0 && (
+              <TripFilters
+                value={search}
+                onChange={setSearch}
+                resultCount={shown.length}
+              />
+            )}
             {error && <Alert message={error} />}
           </View>
         }
         ListEmptyComponent={
-          trips ? (
+          trips && searching ? (
+            <EmptyState
+              icon="search-outline"
+              title="Nieko nerasta"
+              description="Pakeiskite paieškos žodžius ar filtrus."
+            />
+          ) : trips ? (
             <EmptyState
               icon="airplane-outline"
               title="Prašymų dar nėra"

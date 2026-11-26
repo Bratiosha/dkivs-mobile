@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Redirect, useRouter } from "expo-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { FlatList, Pressable, RefreshControl, View } from "react-native";
 import { Text } from "@/components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -11,9 +11,14 @@ import { Alert } from "@/components/ui";
 import { APPROVER_ROLES, TRIP_REVIEWER_ROLES } from "@/constants/roles";
 import { useSession } from "@/features/auth";
 import {
+  EMPTY_SEARCH,
+  filterTrips,
+  isSearchActive,
   TripCard,
+  TripFilters,
   useApprovalTrips,
   type ApprovalFilter,
+  type TripSearch,
 } from "@/features/trips";
 import { cn } from "@/utils/cn";
 
@@ -64,6 +69,12 @@ export default function ApprovalsScreen() {
   const filters = canApprove ? APPROVER_FILTERS : FINANCE_FILTERS;
   const [filter, setFilter] = useState<ApprovalFilter>(filters[0].value);
   const { trips, error, refreshing, refresh } = useApprovalTrips(filter);
+  const [search, setSearch] = useState<TripSearch>(EMPTY_SEARCH);
+  const shown = useMemo(
+    () => (trips ? filterTrips(trips, search) : []),
+    [trips, search],
+  );
+  const searching = isSearchActive(search);
 
   // Apsauga ir nuo tiesioginio maršruto atidarymo
   if (!TRIP_REVIEWER_ROLES.includes(user.role))
@@ -72,7 +83,7 @@ export default function ApprovalsScreen() {
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-surface-muted">
       <FlatList
-        data={trips ?? []}
+        data={shown}
         keyExtractor={(trip) => trip.id}
         renderItem={({ item }) => (
           <TripCard
@@ -125,7 +136,11 @@ export default function ApprovalsScreen() {
                   key={f.value}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: filter === f.value }}
-                  onPress={() => setFilter(f.value)}
+                  onPress={() => {
+                    setFilter(f.value);
+                    // Būsenos filtras galioja tik „Išspręsti“ skirtuke
+                    setSearch((s) => ({ ...s, status: null }));
+                  }}
                   className={cn(
                     "rounded-lg border px-3.5 py-2",
                     filter === f.value
@@ -144,11 +159,24 @@ export default function ApprovalsScreen() {
                 </Pressable>
               ))}
             </View>
+            <TripFilters
+              value={search}
+              onChange={setSearch}
+              showStatus={filter === "decided"}
+              placeholder="Ieškoti: darbuotojas, nr., miestas…"
+              resultCount={shown.length}
+            />
             {error && <Alert message={error} />}
           </View>
         }
         ListEmptyComponent={
-          trips ? (
+          trips && searching ? (
+            <EmptyState
+              icon="search-outline"
+              title="Nieko nerasta"
+              description="Pakeiskite paieškos žodžius ar filtrus."
+            />
+          ) : trips ? (
             <EmptyState
               icon={canApprove ? "checkmark-done-outline" : "receipt-outline"}
               title={EMPTY[filter].title}

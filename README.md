@@ -82,6 +82,10 @@ Vadovas gali prašymą **Patvirtinti**, **Atmesti** arba **Grąžinti tikslinti*
 
 Kiekviena komandiruotė automatiškai gauna unikalų, nekeičiamą numerį `{įmonės kodas}-K-{metai}-{eilės nr.}`, pvz. `BLT-K-2026-0007`. Numeracija atskira kiekvienai įmonei ir metams (skaitiklis `registration_counters`). Numeris rodomas kortelėje, prašyme, avansinėje apyskaitoje ir Excel eksporte.
 
+## Paieška ir filtrai
+
+Komandiruočių ir tvirtinimų sąrašuose — paieška pagal registracijos numerį, miestą, šalį, tikslą, organizaciją, padalinį ar darbuotoją (be lietuviškų raidžių: „siauliai“ randa „Šiauliai“). Mygtukas šalia — filtrai pagal laiką (būsimos, vyksta dabar, praėjusios) ir būseną.
+
 ## Veiksmų istorija ir versijos
 
 Kiekvieną prašymo, išlaidos ar darbuotojo pakeitimą DB trigeris įrašo į `audit_log`: kas, kada ir visa įrašo būsena prieš bei po. Žurnalo keisti ar trinti negali niekas.
