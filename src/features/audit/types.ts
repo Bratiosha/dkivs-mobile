@@ -1,4 +1,5 @@
-export type AuditEntityType = "trip_request" | "trip_expense" | "employee";
+export type AuditEntityType =
+  "trip_request" | "trip_expense" | "employee" | "department";
 export type AuditAction = "insert" | "update" | "delete";
 
 /** Vienas audit_log įrašas (F-12). */

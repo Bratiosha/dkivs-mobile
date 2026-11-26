@@ -27,6 +27,7 @@ const FILTERS: { value: AuditEntityType | null; label: string }[] = [
   { value: "trip_request", label: "Prašymai" },
   { value: "trip_expense", label: "Išlaidos" },
   { value: "employee", label: "Darbuotojai" },
+  { value: "department", label: "Padaliniai" },
 ];
 
 /** Įmonės veiksmų žurnalas (F-12) — tik administratoriui. */

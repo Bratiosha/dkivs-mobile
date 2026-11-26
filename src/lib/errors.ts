@@ -20,6 +20,8 @@ export type AppErrorCode =
   | "EXPORT_UNAVAILABLE"
   | "INVALID_STATE"
   | "UPLOAD_FAILED"
+  | "DEPARTMENT_EXISTS"
+  | "DEPARTMENT_NOT_EMPTY"
   | "UNKNOWN";
 
 const messages: Record<AppErrorCode, string> = {
@@ -50,6 +52,9 @@ const messages: Record<AppErrorCode, string> = {
     "Išlaidas galima pridėti tik prie patvirtintos komandiruotės.",
   UPLOAD_FAILED:
     "Nepavyko įkelti kvito nuotraukos. Patikrinkite ryšį ir bandykite dar kartą.",
+  DEPARTMENT_EXISTS: "Padalinys tokiu pavadinimu jau yra.",
+  DEPARTMENT_NOT_EMPTY:
+    "Padalinio pašalinti negalima — jame yra darbuotojų arba komandiruočių. Pirmiausia perkelkite darbuotojus.",
   UNKNOWN: "Įvyko nenumatyta klaida. Bandykite dar kartą.",
 };
 

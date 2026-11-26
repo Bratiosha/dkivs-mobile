@@ -60,6 +60,29 @@ export const employeesApi = {
     }));
   },
 
+  /** Naujas padalinys (tik admin). */
+  async createDepartment(name: string): Promise<string> {
+    const { data, error } = await supabase.rpc("create_department", {
+      p_name: name,
+    });
+    if (error) throw toAppError(error);
+    return data as string;
+  },
+
+  async renameDepartment(id: string, name: string): Promise<void> {
+    const { error } = await supabase.rpc("rename_department", {
+      p_id: id,
+      p_name: name,
+    });
+    if (error) throw toAppError(error);
+  },
+
+  /** Tik tuščią — kitaip DEPARTMENT_NOT_EMPTY. */
+  async deleteDepartment(id: string): Promise<void> {
+    const { error } = await supabase.rpc("delete_department", { p_id: id });
+    if (error) throw toAppError(error);
+  },
+
   /**
    * Įmonės darbuotojai (RLS grąžina tik savo įmonės). Nurodžius
    * departmentId — tik to padalinio (vadovo sąrašui).

@@ -125,6 +125,10 @@ Komandiruotė → **Avansinė apyskaita (PDF)**: darbuotojas, komandiruotė, iš
 | Keisti rolę, padalinį, užblokuoti         | taip (ne sau)             | ne                               |
 | Naujas laikinas slaptažodis               | taip (ne sau)             | savo padalinio darbuotojams      |
 
+## Padaliniai (Profilis → Padaliniai, tik admin)
+
+Sukurti, pervadinti ir pašalinti padalinius. Matyti darbuotojų skaičius ir vadovai (be vadovo prašymus tvirtina admin). Pašalinti galima tik tuščią padalinį. Pakeitimai registruojami veiksmų žurnale.
+
 ## Testinės paskyros (supabase/seed.sql)
 
 Laikinas slaptažodis visiems: `Laikinas123`. Prisijungus pirmą kartą programėlė paprašys jį pakeisti.
