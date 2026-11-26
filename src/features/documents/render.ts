@@ -31,46 +31,89 @@ export function unknownPlaceholders(body: string): string[] {
   ];
 }
 
-function signaturesHtml(ctx: DocumentContext) {
-  const approver = ctx.trip.decidedBy ? getFullName(ctx.trip.decidedBy) : "";
-  const employee = getFullName(ctx.trip.employee);
-  const block = (role: string, name: string) => `
-    <div class="sig"><div class="line"></div>
-      <div>${escape(role)}${name ? ` — ${escape(name)}` : ""}</div>
-      <div class="hint">(parašas, data)</div>
-    </div>`;
-  return `<div class="sigs">${block("Vadovas", approver)}${block("Susipažinau", employee)}</div>`;
+/** Dokumento dalis — iš jų piešiama ir peržiūra programėlėje, ir PDF. */
+export type DocLine = { kind: "h1" | "h2" | "p"; text: string };
+export type DocSection =
+  | { kind: "text"; lines: DocLine[] }
+  | { kind: "signatures"; signers: { role: string; name: string }[] };
+
+export interface DocumentModel {
+  title: string;
+  sections: DocSection[];
+  footer: string;
 }
 
 /**
- * Šablonas → A4 HTML (spausdinti / PDF). Sintaksė: „# “ — pagrindinė
- * antraštė, „## “ — antraštė centre, tuščia eilutė — nauja pastraipa.
+ * Šablonas → dokumento struktūra. Sintaksė: „# “ — pagrindinė antraštė,
+ * „## “ — antraštė centre, tuščia eilutė — nauja pastraipa,
+ * {{parasai}} — parašų vietos.
  */
-export function buildDocumentHtml(
+export function buildDocument(
   title: string,
   body: string,
   ctx: DocumentContext,
-): string {
+): DocumentModel {
   const filled = fillPlaceholders(body, ctx);
-  const blocks = filled.split(/\n\s*\n/).map((block) => {
+  const sections: DocSection[] = [];
+  for (const block of filled.split(/\n\s*\n/)) {
     const text = block.trim();
-    if (!text) return "";
-    if (text.includes(SIGNATURES)) return signaturesHtml(ctx);
-    return text
-      .split("\n")
-      .map((line) => {
-        if (line.startsWith("## ")) return `<h2>${escape(line.slice(3))}</h2>`;
-        if (line.startsWith("# ")) return `<h1>${escape(line.slice(2))}</h1>`;
-        return `<p>${escape(line)}</p>`;
-      })
-      .join("");
-  });
+    if (!text) continue;
+    if (text.includes(SIGNATURES)) {
+      sections.push({
+        kind: "signatures",
+        signers: [
+          {
+            role: "Vadovas",
+            name: ctx.trip.decidedBy ? getFullName(ctx.trip.decidedBy) : "",
+          },
+          { role: "Susipažinau", name: getFullName(ctx.trip.employee) },
+        ],
+      });
+      continue;
+    }
+    sections.push({
+      kind: "text",
+      lines: text.split("\n").map((line): DocLine => {
+        if (line.startsWith("## ")) return { kind: "h2", text: line.slice(3) };
+        if (line.startsWith("# ")) return { kind: "h1", text: line.slice(2) };
+        return { kind: "p", text: line };
+      }),
+    });
+  }
+  return {
+    title,
+    sections,
+    footer: `Sugeneruota DKIVS · ${ctx.trip.regNumber}`,
+  };
+}
 
+function sectionHtml(section: DocSection): string {
+  if (section.kind === "signatures")
+    return `<div class="sigs">${section.signers
+      .map(
+        (s) => `
+    <div class="sig"><div class="line"></div>
+      <div>${escape(s.role)}${s.name ? ` — ${escape(s.name)}` : ""}</div>
+      <div class="hint">(parašas, data)</div>
+    </div>`,
+      )
+      .join("")}</div>`;
+  return section.lines
+    .map((l) =>
+      l.kind === "p"
+        ? `<p>${escape(l.text)}</p>`
+        : `<${l.kind}>${escape(l.text)}</${l.kind}>`,
+    )
+    .join("");
+}
+
+/** Dokumento struktūra → A4 HTML (PDF failui / spausdinimui). */
+export function documentToHtml(doc: DocumentModel): string {
   return `<!doctype html>
 <html lang="lt">
 <head>
 <meta charset="utf-8" />
-<title>${escape(title)}</title>
+<title>${escape(doc.title)}</title>
 <style>
   @page { size: A4; margin: 22mm 20mm; }
   body { font-family: "Times New Roman", Georgia, serif; color: #0E1726; font-size: 12pt; line-height: 1.45; margin: 0; }
@@ -86,8 +129,15 @@ export function buildDocumentHtml(
 </style>
 </head>
 <body>
-  ${blocks.map((b) => (b ? `<section>${b}</section>` : "")).join("\n  ")}
-  <footer>Sugeneruota DKIVS · ${escape(ctx.trip.regNumber)}</footer>
+  ${doc.sections.map((s) => `<section>${sectionHtml(s)}</section>`).join("\n  ")}
+  <footer>${escape(doc.footer)}</footer>
 </body>
 </html>`;
 }
+
+/** Šablonas → A4 HTML (trumpinys). */
+export const buildDocumentHtml = (
+  title: string,
+  body: string,
+  ctx: DocumentContext,
+) => documentToHtml(buildDocument(title, body, ctx));

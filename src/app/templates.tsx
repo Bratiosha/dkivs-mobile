@@ -10,16 +10,17 @@ import { Text } from "@/components/ui/Text";
 import { useSession } from "@/features/auth";
 import { useReportDeadlineDays } from "@/features/deadlines";
 import {
-  buildDocumentHtml,
+  buildDocument,
+  DocumentPreviewModal,
   DOCUMENT_KIND_LABELS,
   PLACEHOLDERS,
   SAMPLE_TRIP,
   templatesApi,
   unknownPlaceholders,
   type DocumentKind,
+  type DocumentModel,
 } from "@/features/documents";
 import { getErrorMessage } from "@/lib/errors";
-import { sharePdf } from "@/lib/pdf";
 import { cn } from "@/utils/cn";
 
 const KINDS: DocumentKind[] = ["trip_order", "trip_certificate"];
@@ -34,12 +35,13 @@ export default function TemplatesScreen() {
   const [body, setBody] = useState<string | null>(null);
   const [custom, setCustom] = useState(false);
   const [selection, setSelection] = useState({ start: 0, end: 0 });
-  const [busy, setBusy] = useState<"save" | "reset" | "preview" | null>(null);
+  const [busy, setBusy] = useState<"save" | "reset" | null>(null);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(
     null,
   );
 
   const [reloadTick, setReloadTick] = useState(0);
+  const [preview, setPreview] = useState<DocumentModel | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -84,7 +86,7 @@ export default function TemplatesScreen() {
   };
 
   const run = async (
-    action: "save" | "reset" | "preview",
+    action: "save" | "reset",
     fn: () => Promise<void>,
     success?: string,
   ) => {
@@ -213,27 +215,23 @@ export default function TemplatesScreen() {
               />
             )}
             <Button
-              title="Peržiūra su pavyzdžiu (PDF)"
+              title="Peržiūra su pavyzdžiu"
               variant="secondary"
-              loading={busy === "preview"}
               disabled={busy !== null}
               onPress={() =>
-                run("preview", () =>
-                  sharePdf(
-                    buildDocumentHtml(title, body, {
-                      trip: SAMPLE_TRIP,
-                      organization,
-                      perDiem: {
-                        days: 3,
-                        rate: 59,
-                        amount: 177,
-                        usedFallback: false,
-                        locked: false,
-                      },
-                      reportDeadlineDays,
-                    }),
-                    "Sablono-perziura",
-                  ),
+                setPreview(
+                  buildDocument(title, body, {
+                    trip: SAMPLE_TRIP,
+                    organization,
+                    perDiem: {
+                      days: 3,
+                      rate: 59,
+                      amount: 177,
+                      usedFallback: false,
+                      locked: false,
+                    },
+                    reportDeadlineDays,
+                  }),
                 )
               }
             />
@@ -270,6 +268,11 @@ export default function TemplatesScreen() {
           </>
         )}
       </ScrollView>
+      <DocumentPreviewModal
+        doc={preview}
+        fileName="Sablono-perziura"
+        onClose={() => setPreview(null)}
+      />
     </SafeAreaView>
   );
 }

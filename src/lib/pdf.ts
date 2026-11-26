@@ -37,6 +37,20 @@ export async function sharePdf(html: string, fileName: string): Promise<void> {
   });
 }
 
+/**
+ * PDF atsisiuntimas telefone: sistemos spausdinimo langas su peržiūra, kur
+ * galima pasirinkti „Išsaugoti kaip PDF“ (Android) arba spausdintuvą.
+ */
+export async function savePdf(html: string): Promise<void> {
+  if (requireOptionalNativeModule("ExpoPrint") === null)
+    throw new AppError("PDF_UNAVAILABLE");
+  const Print = await import("expo-print");
+  await Print.printAsync({ html });
+}
+
+/** Ar galima dalintis PDF failu (telefone — taip, naršyklėje — ne). */
+export const canSharePdf = true;
+
 /** Nuotrauka (pvz. kvitas pagal laikiną nuorodą) → data: URI įterpimui į PDF. */
 export async function imageToDataUri(
   url: string,

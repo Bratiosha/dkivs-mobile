@@ -7,12 +7,12 @@ import { useSession } from "@/features/auth";
 import { useReportDeadlineDays } from "@/features/deadlines";
 import { calculatePerDiem, usePerDiemRates } from "@/features/trips";
 import { getErrorMessage } from "@/lib/errors";
-import { sharePdf } from "@/lib/pdf";
 import type { TripRequest } from "@/types/domain";
 
 import { templatesApi } from "../api/templatesApi";
 import { DOCUMENT_KIND_LABELS } from "../defaults";
-import { buildDocumentHtml } from "../render";
+import { buildDocument, type DocumentModel } from "../render";
+import { DocumentPreviewModal } from "./DocumentPreview";
 import type { DocumentKind } from "../types";
 
 const KINDS: DocumentKind[] = ["trip_order", "trip_certificate"];
@@ -24,20 +24,24 @@ export function TripDocumentsCard({ trip }: { trip: TripRequest }) {
   const reportDeadlineDays = useReportDeadlineDays(organization.id);
   const [busy, setBusy] = useState<DocumentKind | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{
+    doc: DocumentModel;
+    fileName: string;
+  } | null>(null);
 
   const generate = async (kind: DocumentKind) => {
     setError(null);
     setBusy(kind);
     try {
       const template = await templatesApi.get(organization.id, kind);
-      const html = buildDocumentHtml(template.title, template.body, {
+      const doc = buildDocument(template.title, template.body, {
         trip,
         organization,
         perDiem: calculatePerDiem(trip, rates),
         reportDeadlineDays,
       });
       const prefix = kind === "trip_order" ? "Isakymas" : "Pazymejimas";
-      await sharePdf(html, `${prefix}-${trip.regNumber}`);
+      setPreview({ doc, fileName: `${prefix}-${trip.regNumber}` });
     } catch (e) {
       setError(getErrorMessage(e));
     } finally {
@@ -53,12 +57,14 @@ export function TripDocumentsCard({ trip }: { trip: TripRequest }) {
       <Card className="gap-3">
         <Text className="text-sm leading-5 text-ink-muted">
           Sugeneruojami iš įmonės šablonų su šios komandiruotės duomenimis.
+          Pirmiausia atsidaro peržiūra — tada galite atsisiųsti PDF arba
+          persiųsti.
         </Text>
         {error && <Alert message={error} />}
         {KINDS.map((kind) => (
           <Button
             key={kind}
-            title={`${DOCUMENT_KIND_LABELS[kind]} (PDF)`}
+            title={DOCUMENT_KIND_LABELS[kind]}
             variant="secondary"
             loading={busy === kind}
             disabled={busy !== null}
@@ -66,6 +72,11 @@ export function TripDocumentsCard({ trip }: { trip: TripRequest }) {
           />
         ))}
       </Card>
+      <DocumentPreviewModal
+        doc={preview?.doc ?? null}
+        fileName={preview?.fileName ?? ""}
+        onClose={() => setPreview(null)}
+      />
     </View>
   );
 }

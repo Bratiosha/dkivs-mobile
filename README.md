@@ -156,7 +156,7 @@ Padaliniuose ir nustatymuose admin nustato **antro patvirtinimo ribą** (€) ir
 
 ## Įsakymai ir dokumentų šablonai
 
-- Patvirtinta komandiruotė → **Dokumentai**: *Įsakymas dėl komandiravimo* ir *Komandiruotės pažymėjimas* (PDF) su komandiruotės duomenimis, dienpinigiais pagal nutarimą Nr. 526, avansu ir parašų vietomis.
+- Patvirtinta komandiruotė → **Dokumentai**: *Įsakymas dėl komandiravimo* ir *Komandiruotės pažymėjimas*. Pirmiausia atsidaro peržiūra programėlėje, tada — **Atsisiųsti PDF** (sistemos langas „Išsaugoti kaip PDF“ / spausdinti) arba **Persiųsti** (el. paštas, žinutės; tik telefone) su komandiruotės duomenimis, dienpinigiais pagal nutarimą Nr. 526, avansu ir parašų vietomis.
 - Profilis → **Dokumentų šablonai** (admin): tekstą galima keisti, žymos (`{{darbuotojas}}`, `{{salis}}`, `{{laikotarpis}}`, `{{dienpinigiai}}`…) įterpiamos paspaudus, yra peržiūra su pavyzdžiu ir „Atkurti numatytąjį“. Lentelė `document_templates`.
 
 ## Archyvas ir saugojimo terminai

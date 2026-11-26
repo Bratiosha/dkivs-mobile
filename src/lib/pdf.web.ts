@@ -19,6 +19,12 @@ export async function sharePdf(html: string, fileName: string): Promise<void> {
   };
 }
 
+/** Naršyklėje atsisiuntimas — tas pats spausdinimo langas („Išsaugoti kaip PDF“). */
+export const savePdf = (html: string) => sharePdf(html, "Dokumentas");
+
+/** Naršyklėje PDF failu dalintis negalima — tik atsisiųsti. */
+export const canSharePdf = false;
+
 /** Nuotrauka → data: URI (kad veiktų ir atidarius ataskaitą vėliau). */
 export async function imageToDataUri(url: string): Promise<string> {
   const blob = await fetch(url).then((res) => res.blob());
