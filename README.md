@@ -72,7 +72,18 @@ Buhalteris komandiruotėje įrašo išmokėtą avansą. Programėlė apskaičiuo
 
 ## Ataskaitos
 
-Apžvalga arba Tvirtinimai / Išlaidos → **Ataskaitos** (vadovas — savo padalinio, buhalteris ir admin — visos įmonės): suvestinė, planas ir faktas, išlaidos pagal padalinį, šalį, mėnesį ir rūšį, eksportas į Excel (CSV).
+Apžvalga arba Tvirtinimai / Išlaidos → **Ataskaitos** (vadovas — savo padalinio, buhalteris ir admin — visos įmonės): suvestinė, planas ir faktas, išlaidos pagal padalinį, šalį, mėnesį ir rūšį, eksportas į Excel (.xlsx).
+
+## Prašymo grąžinimas tikslinti
+
+Vadovas gali prašymą **Patvirtinti**, **Atmesti** arba **Grąžinti tikslinti** (su komentaru). Darbuotojas mato komentarą, pataiso prašymą ir **pateikia iš naujo** — jis vėl laukia sprendimo.
+
+## Veiksmų istorija ir versijos
+
+Kiekvieną prašymo, išlaidos ar darbuotojo pakeitimą DB trigeris įrašo į `audit_log`: kas, kada ir visa įrašo būsena prieš bei po. Žurnalo keisti ar trinti negali niekas.
+
+- Komandiruotė → **Istorija**: visi veiksmai, pakeisti laukai (senas → naujas) ir prašymo versijos (v1 — pateikimas, +1 kiekvienam turinio pataisymui).
+- Profilis → **Veiksmų žurnalas** (tik admin): visos įmonės pakeitimai su filtru.
 
 ## Dienpinigiai
 

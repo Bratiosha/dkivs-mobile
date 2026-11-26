@@ -107,6 +107,7 @@ function AppNavigator({
         <Stack.Screen name="employees" />
         <Stack.Screen name="employees/[id]" />
         <Stack.Screen name="reports" />
+        <Stack.Screen name="audit-log" />
       </Stack.Protected>
       {/* Su laikinu slaptažodžiu pasiekiamas tik slaptažodžio keitimas */}
       <Stack.Protected guard={isSignedIn && mustChangePassword}>

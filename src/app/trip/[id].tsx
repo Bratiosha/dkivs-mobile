@@ -5,6 +5,7 @@ import { Text } from "@/components/ui/Text";
 
 import { Screen } from "@/components/layout/Screen";
 import { Alert } from "@/components/ui";
+import { TripHistory } from "@/features/audit";
 import {
   TripActions,
   TripDetails,
@@ -43,6 +44,7 @@ export default function TripScreen() {
           {trip.status === "approved" && (
             <TripExpenses trip={trip} onChanged={reload} />
           )}
+          <TripHistory trip={trip} />
         </>
       ) : (
         !error && (
