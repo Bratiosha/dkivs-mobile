@@ -22,6 +22,7 @@ export type AppErrorCode =
   | "UPLOAD_FAILED"
   | "DEPARTMENT_EXISTS"
   | "FILE_TOO_LARGE"
+  | "FILE_PICKER_UNAVAILABLE"
   | "RETENTION_NOT_EXPIRED"
   | "FILE_TYPE_NOT_ALLOWED"
   | "DEPARTMENT_NOT_EMPTY"
@@ -57,6 +58,8 @@ const messages: Record<AppErrorCode, string> = {
     "Nepavyko įkelti kvito nuotraukos. Patikrinkite ryšį ir bandykite dar kartą.",
   DEPARTMENT_EXISTS: "Padalinys tokiu pavadinimu jau yra.",
   FILE_TOO_LARGE: "Failas per didelis — daugiausia 20 MB.",
+  FILE_PICKER_UNAVAILABLE:
+    "Failų pasirinkimas telefone veikia tik naujame programėlės build'e. Kol kas kvitą nufotografuokite; naršyklėje failus įkelti galima jau dabar.",
   RETENTION_NOT_EXPIRED:
     "Saugojimo terminas dar nesuėjo — sunaikinti negalima.",
   FILE_TYPE_NOT_ALLOWED:

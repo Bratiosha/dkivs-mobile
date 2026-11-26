@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import * as DocumentPicker from "expo-document-picker";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
@@ -10,6 +9,7 @@ import { useSession } from "@/features/auth";
 import { formatDateTime } from "@/features/trips/format";
 import { getErrorMessage } from "@/lib/errors";
 import { openFile } from "@/lib/openFile";
+import { pickDocument } from "@/lib/pickDocument";
 import type { TripRequest } from "@/types/domain";
 import {
   ATTACHMENT_MIME_TYPES,
@@ -127,12 +127,14 @@ export function TripAttachments({ trip }: { trip: TripRequest }) {
 
   const pick = async () => {
     setError(null);
-    const result = await DocumentPicker.getDocumentAsync({
-      type: ATTACHMENT_MIME_TYPES,
-      copyToCacheDirectory: true,
-    });
-    if (result.canceled) return;
-    const asset = result.assets[0];
+    let asset;
+    try {
+      asset = await pickDocument(ATTACHMENT_MIME_TYPES);
+    } catch (e) {
+      setError(getErrorMessage(e));
+      return;
+    }
+    if (!asset) return;
     if (asset.size && asset.size > MAX_ATTACHMENT_BYTES) {
       setError("Failas per didelis — daugiausia 20 MB.");
       return;

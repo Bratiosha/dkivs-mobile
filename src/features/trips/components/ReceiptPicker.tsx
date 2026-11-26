@@ -1,11 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
-import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
 import { Image, Platform, Pressable, View } from "react-native";
 import { Text } from "@/components/ui/Text";
 
 import { Alert, Button, FieldLabel } from "@/components/ui";
+import { getErrorMessage } from "@/lib/errors";
+import { pickDocument } from "@/lib/pickDocument";
 
 export type PickedReceipt = {
   uri: string;
@@ -52,12 +53,14 @@ export function ReceiptPicker({
   // El. sąskaita, bilietas ir pan. (F-05)
   const pickPdf = async () => {
     setError(null);
-    const result = await DocumentPicker.getDocumentAsync({
-      type: "application/pdf",
-      copyToCacheDirectory: true,
-    });
-    if (result.canceled) return;
-    const file = result.assets[0];
+    let file;
+    try {
+      file = await pickDocument("application/pdf");
+    } catch (e) {
+      setError(getErrorMessage(e));
+      return;
+    }
+    if (!file) return;
     if (file.size && file.size > 10 * 1024 * 1024) {
       setError("PDF failas per didelis — daugiausia 10 MB.");
       return;
