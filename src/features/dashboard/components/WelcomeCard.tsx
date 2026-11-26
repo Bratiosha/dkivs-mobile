@@ -1,4 +1,4 @@
-import React from "react";
+import React, { type ReactNode } from "react";
 import { View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
@@ -19,7 +19,14 @@ function PassField({ label, value }: { label: string; value: string }) {
 }
 
 /** Darbuotojo „pažymėjimas“: vardas, įmonė, padalinys, rolė. */
-export function WelcomeCard({ session }: { session: Session }) {
+export function WelcomeCard({
+  session,
+  action,
+}: {
+  session: Session;
+  /** Pvz. pranešimų varpelis šalia įmonės kodo */
+  action?: ReactNode;
+}) {
   const { user, organization, department } = session;
 
   return (
@@ -28,11 +35,14 @@ export function WelcomeCard({ session }: { session: Session }) {
         <Text className="font-display text-[13px] uppercase tracking-label text-brand-200">
           Sveiki sugrįžę
         </Text>
-        {/* Įmonės kodas — kaip aviakompanijos kodas bilietuose */}
-        <View className="rounded-md bg-signal px-2 py-0.5">
-          <Text className="font-mono text-[13px] font-bold text-brand-700">
-            {organization.code}
-          </Text>
+        <View className="flex-row items-center gap-2">
+          {action}
+          {/* Įmonės kodas — kaip aviakompanijos kodas bilietuose */}
+          <View className="rounded-md bg-signal px-2 py-0.5">
+            <Text className="font-mono text-[13px] font-bold text-brand-700">
+              {organization.code}
+            </Text>
+          </View>
         </View>
       </View>
 

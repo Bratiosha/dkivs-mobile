@@ -5,6 +5,7 @@ import { View, type ColorValue } from "react-native";
 import { FONTS } from "@/constants/fonts";
 import { APPROVER_ROLES, TRIP_REVIEWER_ROLES } from "@/constants/roles";
 import { useSession } from "@/features/auth";
+import { useNotificationsSync } from "@/features/notifications";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -37,6 +38,7 @@ export default function AppLayout() {
   const { user } = useSession();
   const canApprove = APPROVER_ROLES.includes(user.role);
   const canReview = TRIP_REVIEWER_ROLES.includes(user.role);
+  useNotificationsSync(user.id);
 
   return (
     <Tabs

@@ -1,4 +1,5 @@
-// Siunčia push pranešimus apie komandiruotės įvykius (Expo Push API).
+// Pranešimai apie komandiruotės įvykius: įrašas programėlėje (notifications)
+// ir push (Expo Push API).
 //
 // Programėlė kviečia po sėkmingo veiksmo: { event, tripId }. Funkcija
 // patikrina, kad įvykis tikrai įvyko ir kad jį atliko kvietėjas, tada
@@ -178,6 +179,16 @@ Deno.serve(async (req) => {
   }
 
   if (!message || message.recipients.length === 0) return json({ sent: 0 });
+
+  // Pranešimai programėlėje (F-09) — net jei push neįjungtas
+  await admin.from("notifications").insert(
+    message.recipients.map((employee_id) => ({
+      employee_id,
+      trip_id: trip.id,
+      title: message!.title,
+      body: message!.body,
+    })),
+  );
 
   const { data: tokens } = await admin
     .from("push_tokens")

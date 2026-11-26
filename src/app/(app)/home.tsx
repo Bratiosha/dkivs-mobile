@@ -9,6 +9,7 @@ import { Alert, Button, Card } from "@/components/ui";
 import { APPROVER_ROLES, TRIP_REVIEWER_ROLES } from "@/constants/roles";
 import { useSession } from "@/features/auth";
 import { StatTile, WelcomeCard } from "@/features/dashboard";
+import { NotificationBell } from "@/features/notifications";
 import {
   formatMoney,
   TripCard,
@@ -69,7 +70,7 @@ export default function DashboardScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={refresh} />
         }
       >
-        <WelcomeCard session={session} />
+        <WelcomeCard session={session} action={<NotificationBell light />} />
         {error && <Alert message={error} />}
 
         <View className="flex-row gap-3">
