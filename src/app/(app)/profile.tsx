@@ -43,6 +43,13 @@ export default function ProfileScreen() {
       )}
       {session.user.role === "admin" && (
         <Button
+          title="Dokumentų šablonai"
+          variant="secondary"
+          onPress={() => router.push("/templates")}
+        />
+      )}
+      {session.user.role === "admin" && (
+        <Button
           title="Veiksmų žurnalas"
           variant="secondary"
           onPress={() => router.push("/audit-log")}

@@ -10,6 +10,7 @@ import { TripHistory } from "@/features/audit";
 import { useSession } from "@/features/auth";
 import { TripBudgetCard } from "@/features/budgets";
 import { ReportDeadlineBanner } from "@/features/deadlines";
+import { TripDocumentsCard } from "@/features/documents";
 import { TRIP_REVIEWER_ROLES } from "@/constants/roles";
 import {
   TripActions,
@@ -59,6 +60,7 @@ export default function TripScreen() {
           {trip.status === "approved" && (
             <TripExpenses trip={trip} onChanged={reload} />
           )}
+          {trip.status === "approved" && <TripDocumentsCard trip={trip} />}
           <TripAttachments trip={trip} />
           <TripHistory trip={trip} />
         </>

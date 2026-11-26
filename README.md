@@ -154,6 +154,11 @@ Padalinių ekrane admin nustato kiekvieno padalinio **metinį biudžetą** ir į
 
 Padaliniuose ir nustatymuose admin nustato **antro patvirtinimo ribą** (€) ir **antrą tvirtintoją** (administratorius arba buhalteris). Maršrutas: padalinio vadovas → jei planuota suma ≥ ribos, antras tvirtintojas → patvirtinta. Antram tvirtintojui siunčiamas pranešimas, buhalteriui atsiranda skirtukas „2 žingsnis“. Grąžinus ar pakeitus prašymo sumas / datas pirmas patvirtinimas panaikinamas. Tuščia riba — vienas žingsnis (kaip anksčiau).
 
+## Įsakymai ir dokumentų šablonai
+
+- Patvirtinta komandiruotė → **Dokumentai**: *Įsakymas dėl komandiravimo* ir *Komandiruotės pažymėjimas* (PDF) su komandiruotės duomenimis, dienpinigiais pagal nutarimą Nr. 526, avansu ir parašų vietomis.
+- Profilis → **Dokumentų šablonai** (admin): tekstą galima keisti, žymos (`{{darbuotojas}}`, `{{salis}}`, `{{laikotarpis}}`, `{{dienpinigiai}}`…) įterpiamos paspaudus, yra peržiūra su pavyzdžiu ir „Atkurti numatytąjį“. Lentelė `document_templates`.
+
 ## Testinės paskyros (supabase/seed.sql)
 
 Laikinas slaptažodis visiems: `Laikinas123`. Prisijungus pirmą kartą programėlė paprašys jį pakeisti.
