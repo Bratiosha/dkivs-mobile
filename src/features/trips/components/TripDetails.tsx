@@ -54,10 +54,15 @@ export function TripDetails({ trip }: { trip: TripRequest }) {
   return (
     <View className="gap-5">
       <View className="gap-2">
-        <Badge
-          label={TRIP_STATUS_LABELS[trip.status]}
-          tone={STATUS_TONES[trip.status]}
-        />
+        <View className="flex-row items-center justify-between gap-3">
+          <Badge
+            label={TRIP_STATUS_LABELS[trip.status]}
+            tone={STATUS_TONES[trip.status]}
+          />
+          <Text selectable className="font-mono text-[13px] text-ink-muted">
+            Nr. {trip.regNumber}
+          </Text>
+        </View>
         <Text className="font-display text-[34px] font-bold uppercase leading-9 tracking-wide text-ink">
           {trip.destination}, {trip.country}
         </Text>

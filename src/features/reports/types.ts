@@ -6,6 +6,7 @@ export type ReportPeriod = "month" | "quarter" | "year" | "all";
 /** Viena patvirtinta komandiruotė su apskaičiuotomis sumomis. */
 export interface ReportTrip {
   id: string;
+  regNumber: string;
   employeeName: string;
   department: string;
   country: string;

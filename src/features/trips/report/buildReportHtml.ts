@@ -112,7 +112,7 @@ export function buildReportHtml({
   <header>
     <div>
       <h1>AVANSINĖ APYSKAITA</h1>
-      <div class="subtitle">Komandiruotės išlaidų ataskaita</div>
+      <div class="subtitle">Komandiruotės išlaidų ataskaita · Nr. ${escape(trip.regNumber)}</div>
     </div>
     <div class="org">
       <strong>${escape(organization.name)}</strong><br />
@@ -122,6 +122,7 @@ export function buildReportHtml({
 
   <h2>Darbuotojas ir komandiruotė</h2>
   <table class="info">
+    ${row("Registracijos Nr.", trip.regNumber)}
     ${row("Darbuotojas", getFullName(trip.employee))}
     ${row("Pareigos", trip.employee.position)}
     ${row("Padalinys", trip.departmentName)}

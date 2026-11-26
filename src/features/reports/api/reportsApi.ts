@@ -12,7 +12,7 @@ import type { ReportPeriod, ReportTrip } from "../types";
 
 // Kuriuos matyti (vadovas — padalinio, buhalteris / admin — įmonės) sprendžia RLS
 const TRIP_FIELDS = `
-  id, start_date, end_date, destination, country, estimated_cost,
+  id, reg_number, start_date, end_date, destination, country, estimated_cost,
   per_diem_days, per_diem_rate, per_diem_amount, advance_amount, report_status,
   department:departments (name),
   employee:employees!trip_requests_employee_id_fkey (first_name, last_name)
@@ -20,6 +20,7 @@ const TRIP_FIELDS = `
 
 interface TripRow {
   id: string;
+  reg_number: string;
   start_date: string;
   end_date: string;
   destination: string;
@@ -118,6 +119,7 @@ export const reportsApi = {
 
       return {
         id: t.id,
+        regNumber: t.reg_number,
         employeeName: t.employee
           ? `${t.employee.first_name} ${t.employee.last_name}`
           : "",

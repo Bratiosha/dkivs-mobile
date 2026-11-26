@@ -78,6 +78,10 @@ Apžvalga arba Tvirtinimai / Išlaidos → **Ataskaitos** (vadovas — savo pada
 
 Vadovas gali prašymą **Patvirtinti**, **Atmesti** arba **Grąžinti tikslinti** (su komentaru). Darbuotojas mato komentarą, pataiso prašymą ir **pateikia iš naujo** — jis vėl laukia sprendimo.
 
+## Registracijos numeriai
+
+Kiekviena komandiruotė automatiškai gauna unikalų, nekeičiamą numerį `{įmonės kodas}-K-{metai}-{eilės nr.}`, pvz. `BLT-K-2026-0007`. Numeracija atskira kiekvienai įmonei ir metams (skaitiklis `registration_counters`). Numeris rodomas kortelėje, prašyme, avansinėje apyskaitoje ir Excel eksporte.
+
 ## Veiksmų istorija ir versijos
 
 Kiekvieną prašymo, išlaidos ar darbuotojo pakeitimą DB trigeris įrašo į `audit_log`: kas, kada ir visa įrašo būsena prieš bei po. Žurnalo keisti ar trinti negali niekas.

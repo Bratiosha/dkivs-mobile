@@ -7,7 +7,7 @@ import type { ApprovalFilter, CreateTripInput } from "../types";
 
 // Du ryšiai su employees (pateikė / sprendė), todėl nurodomas FK pavadinimas
 const TRIP_SELECT = `
-  id, department_id, destination, country, purpose, description,
+  id, reg_number, department_id, destination, country, purpose, description,
   host_organization, expected_results, start_date, end_date, transport,
   accommodation_needed, advance_needed, substitute,
   cost_transport, cost_accommodation, cost_other, estimated_cost, notes,
@@ -30,6 +30,7 @@ interface EmployeeRow {
 // Be sugeneruotų Supabase tipų eilutė aprašoma ranka
 interface TripRow {
   id: string;
+  reg_number: string;
   department_id: string;
   destination: string;
   country: string;
@@ -80,6 +81,7 @@ const toEmployee = (row: EmployeeRow): EmployeeSummary => ({
 
 const toTripRequest = (row: TripRow): TripRequest => ({
   id: row.id,
+  regNumber: row.reg_number,
   // Pateikėjas visada matomas tam, kas mato prašymą (tos pačios įmonės RLS)
   employee: row.employee
     ? toEmployee(row.employee)

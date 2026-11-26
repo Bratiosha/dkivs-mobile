@@ -144,6 +144,9 @@ export function TripCard({
 
       <Perforation />
 
+      <Text className="mb-3 font-mono text-[12px] tracking-wider text-ink-subtle">
+        Nr. {trip.regNumber}
+      </Text>
       <View className="flex-row gap-4">
         <Field label="Transportas" value={TRANSPORT_LABELS[trip.transport]} />
         <Field

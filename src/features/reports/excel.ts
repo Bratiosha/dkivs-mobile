@@ -46,6 +46,7 @@ export function buildReportXlsx(
   const tripsSheet: XlsxSheet = {
     name: "Komandiruotės",
     columns: [
+      { header: "Reg. Nr.", width: 17 },
       { header: "Darbuotojas", width: 24 },
       { header: "Padalinys", width: 20 },
       { header: "Šalis", width: 16 },
@@ -63,6 +64,7 @@ export function buildReportXlsx(
     ],
     rows: [
       ...trips.map((t) => [
+        t.regNumber,
         t.employeeName,
         t.department,
         t.country,
@@ -80,6 +82,7 @@ export function buildReportXlsx(
       ]),
       [
         "Iš viso",
+        null,
         null,
         null,
         null,

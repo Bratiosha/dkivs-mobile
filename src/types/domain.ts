@@ -52,6 +52,8 @@ export interface EmployeeSummary {
 /** Komandiruotės prašymas (SR-01, SR-02). */
 export interface TripRequest {
   id: string;
+  /** Registracijos numeris, pvz. BLT-K-2026-0007 (F-13) */
+  regNumber: string;
   employee: EmployeeSummary;
   departmentId: string;
   departmentName: string;
