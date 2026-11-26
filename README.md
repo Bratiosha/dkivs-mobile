@@ -129,6 +129,12 @@ Komandiruotė → **Avansinė apyskaita (PDF)**: darbuotojas, komandiruotė, iš
 
 Sukurti, pervadinti ir pašalinti padalinius. Matyti darbuotojų skaičius ir vadovai (be vadovo prašymus tvirtina admin). Pašalinti galima tik tuščią padalinį. Pakeitimai registruojami veiksmų žurnale.
 
+## Biudžetai ir limitai
+
+Padalinių ekrane admin nustato kiekvieno padalinio **metinį biudžetą** ir įmonės **vienos komandiruotės limitą**. Viršijimas neblokuoja, bet:
+- darbuotojas formoje mato įspėjimą, jei planuotos išlaidos viršija limitą;
+- tvirtinantis vadovas prie prašymo mato padalinio biudžeto juostą (patvirtinta + ši komandiruotė) ir įspėjimą, kai bus viršyta ar panaudota > 80 %.
+
 ## Testinės paskyros (supabase/seed.sql)
 
 Laikinas slaptažodis visiems: `Laikinas123`. Prisijungus pirmą kartą programėlė paprašys jį pakeisti.

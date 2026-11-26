@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/utils/cn";
 
-type Tone = "danger" | "info";
+type Tone = "danger" | "warning" | "info";
 
 const tones: Record<
   Tone,
@@ -20,6 +20,12 @@ const tones: Record<
     text: "text-danger-600",
     color: "#C8371E",
     icon: "alert-circle",
+  },
+  warning: {
+    box: "border-signal/50 bg-signal-50",
+    text: "text-signal-700",
+    color: "#7A4E00",
+    icon: "warning",
   },
   info: {
     box: "border-brand-200 bg-brand-50",

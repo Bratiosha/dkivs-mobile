@@ -6,6 +6,9 @@ import { Text } from "@/components/ui/Text";
 import { Screen } from "@/components/layout/Screen";
 import { Alert } from "@/components/ui";
 import { TripHistory } from "@/features/audit";
+import { useSession } from "@/features/auth";
+import { TripBudgetCard } from "@/features/budgets";
+import { TRIP_REVIEWER_ROLES } from "@/constants/roles";
 import {
   TripActions,
   TripDetails,
@@ -18,6 +21,7 @@ export default function TripScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { trip, error, reload } = useTrip(id);
+  const { user } = useSession();
 
   const back = () =>
     router.canGoBack() ? router.back() : router.replace("/trips");
@@ -39,6 +43,11 @@ export default function TripScreen() {
       {trip ? (
         <>
           <TripDetails trip={trip} />
+          {/* Biudžeto įspėjimai tvirtinančiam (F-03) */}
+          {TRIP_REVIEWER_ROLES.includes(user.role) &&
+            trip.employee.id !== user.id &&
+            trip.status !== "rejected" &&
+            trip.status !== "cancelled" && <TripBudgetCard trip={trip} />}
           <TripActions trip={trip} onChanged={reload} />
           {/* Išlaidas galima pildyti tik patvirtintai komandiruotei */}
           {trip.status === "approved" && (

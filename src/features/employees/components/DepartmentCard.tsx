@@ -3,6 +3,7 @@ import { View } from "react-native";
 
 import { Alert, Button, Card, TextField } from "@/components/ui";
 import { Text } from "@/components/ui/Text";
+import { DepartmentBudgetEditor } from "@/features/budgets";
 import { getErrorMessage } from "@/lib/errors";
 
 import { employeesApi } from "../api/employeesApi";
@@ -67,6 +68,10 @@ export function DepartmentCard({
               : "Vadovo nėra — prašymus tvirtins administratorius"}
           </Text>
         </View>
+      )}
+
+      {mode === "view" && (
+        <DepartmentBudgetEditor departmentId={department.id} />
       )}
 
       {error && <Alert message={error} />}

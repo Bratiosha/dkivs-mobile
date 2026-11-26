@@ -11,6 +11,8 @@ import { FormSwitchField } from "@/components/form/FormSwitchField";
 import { FormTextField } from "@/components/form/FormTextField";
 import { Alert, Button } from "@/components/ui";
 import { TRANSPORT_LABELS } from "@/constants/trips";
+import { useSession } from "@/features/auth";
+import { useTripCostLimit } from "@/features/budgets/hooks/useBudget";
 import { getErrorMessage } from "@/lib/errors";
 import type { TransportType, TripRequest } from "@/types/domain";
 import { todayIso } from "@/utils/date";
@@ -125,6 +127,17 @@ export function TripRequestForm({
     control,
     name: ["country", "endDate"],
   });
+  // Įspėjimas, jei planuotos išlaidos viršija įmonės limitą (F-03)
+  const { organization } = useSession();
+  const costLimit = useTripCostLimit(organization.id);
+  const costs = useWatch({
+    control,
+    name: ["costTransport", "costAccommodation", "costOther"],
+  });
+  const plannedTotal = costs.reduce((sum, v) => {
+    const n = parseMoney(v ?? "");
+    return n !== null && Number.isFinite(n) ? sum + n : sum;
+  }, 0);
   const perDiem =
     startDate && endDate && endDate >= startDate
       ? calculatePerDiem(
@@ -286,6 +299,12 @@ export function TripRequestForm({
         icon="cash-outline"
         keyboardType="decimal-pad"
       />
+      {costLimit !== null && plannedTotal > costLimit && (
+        <Alert
+          tone="warning"
+          message={`Planuota ${formatMoney(plannedTotal)} — viršija įmonės vienos komandiruotės limitą ${formatMoney(costLimit)}. Prašymą pateikti galima, bet vadovas matys įspėjimą.`}
+        />
+      )}
       <FormSwitchField
         control={control}
         name="advanceNeeded"

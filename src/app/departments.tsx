@@ -13,6 +13,7 @@ import {
   employeesApi,
   useDepartments,
 } from "@/features/employees";
+import { TripLimitEditor } from "@/features/budgets";
 import { getErrorMessage } from "@/lib/errors";
 
 /** Padalinių valdymas (F-18) — tik administratoriui. */
@@ -60,6 +61,8 @@ export default function DepartmentsScreen() {
         </Pressable>
 
         <ScreenTitle title="Padaliniai" subtitle={organization.name} />
+
+        <TripLimitEditor organizationId={organization.id} />
 
         <Card className="gap-3">
           <TextField
