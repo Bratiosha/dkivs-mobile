@@ -13,7 +13,7 @@ const TRIP_SELECT = `
   cost_transport, cost_accommodation, cost_other, estimated_cost, notes,
   status, decided_at, decision_comment, created_at,
   report_status, report_submitted_at, report_reviewed_at, report_comment, paid_at,
-  per_diem_days, per_diem_rate, per_diem_amount,
+  per_diem_days, per_diem_rate, per_diem_amount, advance_amount, advance_paid_at,
   employee:employees!trip_requests_employee_id_fkey (id, first_name, last_name, position),
   decider:employees!trip_requests_decided_by_fkey (id, first_name, last_name, position),
   reviewer:employees!trip_requests_report_reviewed_by_fkey (id, first_name, last_name, position),
@@ -60,6 +60,8 @@ interface TripRow {
   per_diem_days: number | null;
   per_diem_rate: number | string | null;
   per_diem_amount: number | string | null;
+  advance_amount: number | string | null;
+  advance_paid_at: string | null;
   employee: EmployeeRow | null;
   decider: EmployeeRow | null;
   reviewer: EmployeeRow | null;
@@ -114,6 +116,8 @@ const toTripRequest = (row: TripRow): TripRequest => ({
   perDiemDays: row.per_diem_days,
   perDiemRate: toMoney(row.per_diem_rate),
   perDiemAmount: toMoney(row.per_diem_amount),
+  advanceAmount: toMoney(row.advance_amount),
+  advancePaidAt: row.advance_paid_at,
   createdAt: row.created_at,
 });
 
@@ -243,6 +247,15 @@ export const tripsApi = {
     });
     if (error) throw toAppError(error);
     notifyTripEvent("report_reviewed", id);
+  },
+
+  /** Buhalteris / admin įrašo išmokėtą avansą (0 — pašalina įrašą). */
+  async recordAdvance(id: string, amount: number): Promise<void> {
+    const { error } = await supabase.rpc("record_trip_advance", {
+      p_id: id,
+      p_amount: amount,
+    });
+    if (error) throw toAppError(error);
   },
 
   /** Darbuotojas atšaukia savo dar nepatvirtintą prašymą. */

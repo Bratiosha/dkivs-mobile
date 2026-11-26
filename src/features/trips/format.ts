@@ -1,13 +1,12 @@
+import type { BadgeTone } from "@/components/ui";
 import type { ReportStatus, TripStatus } from "@/types/domain";
 
-export const REPORT_STATUS_TONES: Record<
-  ReportStatus,
-  "brand" | "success" | "danger" | "neutral"
-> = {
+// Laukiančios būsenos — gintaro (kaip „boarding“ švieslentėje)
+export const REPORT_STATUS_TONES: Record<ReportStatus, BadgeTone> = {
   open: "neutral",
-  submitted: "brand",
+  submitted: "signal",
   returned: "danger",
-  verified: "success",
+  verified: "brand",
   paid: "success",
 };
 
@@ -22,11 +21,8 @@ export const formatDateTime = (iso: string) => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
-export const STATUS_TONES: Record<
-  TripStatus,
-  "brand" | "success" | "danger" | "neutral"
-> = {
-  pending: "brand",
+export const STATUS_TONES: Record<TripStatus, BadgeTone> = {
+  pending: "signal",
   approved: "success",
   rejected: "danger",
   cancelled: "neutral",

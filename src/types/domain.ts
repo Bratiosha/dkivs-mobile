@@ -102,6 +102,10 @@ export interface TripRequest {
   perDiemDays: number | null;
   perDiemRate: number | null;
   perDiemAmount: number | null;
+  /** Išmokėtas avansas eurais (įrašo buhalteris); null — avanso nebuvo */
+  advanceAmount: number | null;
+  /** ISO data */
+  advancePaidAt: string | null;
   /** ISO data */
   createdAt: string;
 }

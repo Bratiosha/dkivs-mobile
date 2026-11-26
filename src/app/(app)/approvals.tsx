@@ -1,6 +1,8 @@
+import { Ionicons } from "@expo/vector-icons";
 import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
-import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/layout/EmptyState";
@@ -87,12 +89,29 @@ export default function ApprovalsScreen() {
         }
         ListHeaderComponent={
           <View className="gap-4 pb-3">
-            <ScreenTitle
-              title={canApprove ? "Tvirtinimai" : "Išlaidos"}
-              subtitle={
-                user.role === "manager" ? department.name : organization.name
-              }
-            />
+            <View className="flex-row items-start justify-between gap-3">
+              <View className="flex-1">
+                <ScreenTitle
+                  title={canApprove ? "Tvirtinimai" : "Išlaidos"}
+                  subtitle={
+                    user.role === "manager"
+                      ? department.name
+                      : organization.name
+                  }
+                />
+              </View>
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel="Ataskaitos"
+                onPress={() => router.push("/reports")}
+                className="mt-1.5 flex-row items-center gap-1.5 rounded-lg border border-brand-600 px-3 py-2 active:bg-brand-50"
+              >
+                <Ionicons name="bar-chart-outline" size={16} color="#0D2B4E" />
+                <Text className="font-display text-[15px] uppercase tracking-label text-brand-600">
+                  Ataskaitos
+                </Text>
+              </Pressable>
+            </View>
             {!canApprove && (
               <Text className="text-sm leading-5 text-ink-muted">
                 Darbuotojų išlaidų ataskaitos. Atidarykite, kad matytumėte
@@ -108,16 +127,16 @@ export default function ApprovalsScreen() {
                   accessibilityState={{ selected: filter === f.value }}
                   onPress={() => setFilter(f.value)}
                   className={cn(
-                    "rounded-full border px-4 py-2.5",
+                    "rounded-lg border px-3.5 py-2",
                     filter === f.value
-                      ? "border-brand-600 bg-brand-50"
+                      ? "border-brand-600 bg-brand-600"
                       : "border-surface-border bg-surface",
                   )}
                 >
                   <Text
                     className={cn(
-                      "text-sm font-medium",
-                      filter === f.value ? "text-brand-700" : "text-ink",
+                      "font-display text-[15px] uppercase tracking-label",
+                      filter === f.value ? "text-white" : "text-ink-muted",
                     )}
                   >
                     {f.label}

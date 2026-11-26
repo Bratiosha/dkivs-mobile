@@ -1,12 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Text } from "react-native";
 
 import { FormChoiceField } from "@/components/form/FormChoiceField";
 import { FormDateField } from "@/components/form/FormDateField";
 import { FormTextField } from "@/components/form/FormTextField";
 import { Alert, Button, Card } from "@/components/ui";
+import { Text } from "@/components/ui/Text";
 import { EXPENSE_CATEGORY_LABELS } from "@/constants/trips";
 import { useSession } from "@/features/auth";
 import { getErrorMessage } from "@/lib/errors";
@@ -21,7 +21,7 @@ const CATEGORY_CHOICES = (
   Object.keys(EXPENSE_CATEGORY_LABELS) as ExpenseCategory[]
 ).map((value) => ({ value, label: EXPENSE_CATEGORY_LABELS[value] }));
 
-/** Faktinės išlaidos pridėjimas su kvito nuotrauka. */
+/** Faktinės išlaidos pridėjimas: kvito nuotrauka ir už ką mokėta. */
 export function ExpenseForm({
   trip,
   onSaved,
@@ -70,10 +70,19 @@ export function ExpenseForm({
 
   return (
     <Card className="gap-4">
-      <Text className="text-lg font-semibold text-ink">Nauja išlaida</Text>
+      <Text className="font-display text-xl uppercase tracking-wide text-ink">
+        Nauja išlaida
+      </Text>
       {serverError && <Alert message={serverError} />}
 
       <ReceiptPicker value={receipt} onChange={setReceipt} />
+      <FormTextField
+        control={control}
+        name="description"
+        label="Už ką mokėta"
+        placeholder="pvz. Taksi iš oro uosto į viešbutį"
+        multiline
+      />
       <FormChoiceField
         control={control}
         name="category"
@@ -89,12 +98,6 @@ export function ExpenseForm({
         keyboardType="decimal-pad"
       />
       <FormDateField control={control} name="spentOn" label="Data" />
-      <FormTextField
-        control={control}
-        name="description"
-        label="Aprašymas (nebūtina)"
-        placeholder="pvz. Taksi iš oro uosto į viešbutį"
-      />
 
       <Button
         title="Išsaugoti išlaidą"

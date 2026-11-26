@@ -1,0 +1,167 @@
+---
+title: DKIVS — klasių diagrama (domeno modelis)
+---
+classDiagram
+  direction TB
+
+  class Organization {
+    +UUID id
+    +string name
+    +string code
+  }
+
+  class Department {
+    +UUID id
+    +string name
+  }
+
+  class Employee {
+    +UUID id
+    +string firstName
+    +string lastName
+    +string email
+    +string position
+    +Role role
+    +UserStatus status
+    +boolean mustChangePassword
+    +login(email, password) Session
+    +changePassword(newPassword, currentPassword)
+    +logout()
+    +createEmployee(data) TempPassword
+    +updateEmployee(role, department, status)
+    +resetPassword() TempPassword
+  }
+
+  class TripRequest {
+    +UUID id
+    +string destination
+    +string country
+    +string purpose
+    +string description
+    +string hostOrganization
+    +string expectedResults
+    +Date startDate
+    +Date endDate
+    +TransportType transport
+    +boolean accommodationNeeded
+    +boolean advanceNeeded
+    +string substitute
+    +decimal costTransport
+    +decimal costAccommodation
+    +decimal costOther
+    +decimal estimatedCost
+    +TripStatus status
+    +DateTime decidedAt
+    +string decisionComment
+    +ReportStatus reportStatus
+    +DateTime reportSubmittedAt
+    +string reportComment
+    +int perDiemDays
+    +decimal perDiemRate
+    +decimal perDiemAmount
+    +decimal advanceAmount
+    +DateTime paidAt
+    +submit()
+    +decide(approve, comment)
+    +cancel()
+    +submitReport()
+    +reviewReport(action, comment)
+    +recordAdvance(amount)
+    +calculatePerDiem() decimal
+    +calculateSettlement() decimal
+  }
+
+  class TripExpense {
+    +UUID id
+    +ExpenseCategory category
+    +decimal amount
+    +Date spentOn
+    +string description
+    +string receiptPath
+    +create(receiptPhoto)
+    +remove()
+  }
+
+  class PerDiemRate {
+    +string country
+    +string officialName
+    +decimal amount
+    +boolean isFallback
+    +rateFor(country)$ decimal
+  }
+
+  class PushToken {
+    +string token
+    +string platform
+    +DateTime updatedAt
+    +register()
+    +unregister()
+  }
+
+  class Role {
+    <<enumeration>>
+    employee
+    manager
+    finance
+    admin
+  }
+
+  class UserStatus {
+    <<enumeration>>
+    invited
+    active
+    disabled
+  }
+
+  class TripStatus {
+    <<enumeration>>
+    pending
+    approved
+    rejected
+    cancelled
+  }
+
+  class ReportStatus {
+    <<enumeration>>
+    open
+    submitted
+    returned
+    verified
+    paid
+  }
+
+  class TransportType {
+    <<enumeration>>
+    own_car
+    company_car
+    plane
+    public_transport
+    other
+  }
+
+  class ExpenseCategory {
+    <<enumeration>>
+    transport
+    fuel
+    accommodation
+    meals
+    other
+  }
+
+  Organization "1" *-- "1..*" Department : turi
+  Organization "1" *-- "*" Employee : įdarbina
+  Department "1" o-- "*" Employee : priklauso
+  Employee "1" --> "*" TripRequest : pateikia
+  Employee "0..1" --> "*" TripRequest : tvirtina
+  Employee "0..1" --> "*" TripRequest : tikrina ataskaitą
+  Department "1" --> "*" TripRequest : padalinio prašymai
+  TripRequest "1" *-- "*" TripExpense : išlaidos
+  Employee "1" *-- "*" PushToken : įrenginiai
+  TripRequest "*" ..> "1" PerDiemRate : dienpinigiai pagal šalį
+
+  Employee ..> Role
+  Employee ..> UserStatus
+  TripRequest ..> TripStatus
+  TripRequest ..> ReportStatus
+  TripRequest ..> TransportType
+  TripExpense ..> ExpenseCategory

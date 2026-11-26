@@ -17,6 +17,7 @@ export type AppErrorCode =
   | "TRIP_NOT_APPROVED"
   | "REPORT_LOCKED"
   | "PDF_UNAVAILABLE"
+  | "EXPORT_UNAVAILABLE"
   | "INVALID_STATE"
   | "UPLOAD_FAILED"
   | "UNKNOWN";
@@ -41,6 +42,8 @@ const messages: Record<AppErrorCode, string> = {
   REPORT_LOCKED:
     "Ataskaita jau pateikta — išlaidų keisti nebegalima. Jei reikia pataisyti, paprašykite buhalterio ją grąžinti.",
   INVALID_STATE: "Būsena jau pasikeitė. Atnaujinkite ekraną.",
+  EXPORT_UNAVAILABLE:
+    "Eksportas telefone veikia tik naujausiame programėlės build'e. Naršyklėje jis veikia jau dabar.",
   PDF_UNAVAILABLE:
     "Nepavyko sukurti PDF. Telefone tam reikia naujausio programėlės build'o; naršyklėje — leiskite iššokančius langus.",
   TRIP_NOT_APPROVED:

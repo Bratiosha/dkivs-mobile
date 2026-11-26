@@ -70,7 +70,11 @@ export const expenseSchema = z.object({
       error: "Įveskite sumą, pvz. 25 arba 25,90",
     }),
   spentOn: isoDate,
-  description: z.string().trim(),
+  // Buhalteriui turi būti aišku, už ką mokėta
+  description: z
+    .string()
+    .trim()
+    .min(3, { error: "Parašykite, už ką mokėjote" }),
 });
 
 export type ExpenseFormValues = z.infer<typeof expenseSchema>;

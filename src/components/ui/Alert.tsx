@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
+import { Text } from "@/components/ui/Text";
 import { cn } from "@/utils/cn";
 
 type Tone = "danger" | "info";
@@ -15,15 +16,15 @@ const tones: Record<
   }
 > = {
   danger: {
-    box: "bg-danger-50",
+    box: "border-danger-600/30 bg-danger-50",
     text: "text-danger-600",
-    color: "#DC2626",
+    color: "#C8371E",
     icon: "alert-circle",
   },
   info: {
-    box: "bg-brand-50",
+    box: "border-brand-200 bg-brand-50",
     text: "text-brand-700",
-    color: "#1D44AB",
+    color: "#081E38",
     icon: "information-circle",
   },
 };
@@ -39,10 +40,15 @@ export function Alert({
   return (
     <View
       accessibilityRole="alert"
-      className={cn("flex-row items-start gap-2 rounded-2xl p-4", t.box)}
+      className={cn(
+        "flex-row items-start gap-2.5 rounded-xl border p-3.5",
+        t.box,
+      )}
     >
-      <Ionicons name={t.icon} size={20} color={t.color} />
-      <Text className={cn("flex-1 text-sm leading-5", t.text)}>{message}</Text>
+      <Ionicons name={t.icon} size={19} color={t.color} />
+      <Text className={cn("flex-1 text-[15px] leading-5", t.text)}>
+        {message}
+      </Text>
     </View>
   );
 }

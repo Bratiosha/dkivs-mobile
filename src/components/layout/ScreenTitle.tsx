@@ -1,5 +1,8 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
+import { Text } from "@/components/ui/Text";
+
+/** Ekrano antraštė: aukštos siauros didžiosios raidės, kaip ženkluose. */
 export function ScreenTitle({
   title,
   subtitle,
@@ -9,8 +12,12 @@ export function ScreenTitle({
 }) {
   return (
     <View className="mb-6 gap-1">
-      <Text className="text-2xl font-bold text-ink">{title}</Text>
-      {subtitle && <Text className="text-sm text-ink-muted">{subtitle}</Text>}
+      <Text className="font-display text-[32px] font-bold uppercase leading-9 tracking-wide text-ink">
+        {title}
+      </Text>
+      {subtitle && (
+        <Text className="text-[15px] text-ink-muted">{subtitle}</Text>
+      )}
     </View>
   );
 }

@@ -31,7 +31,8 @@ Backend'as — [Supabase](https://supabase.com) (Postgres + Auth).
    6. `supabase/migrations/20261031000000_trip_expenses.sql`
    7. `supabase/migrations/20261101000000_reports_notifications.sql`
    8. `supabase/migrations/20261102000000_per_diem.sql`
-   9. `supabase/seed.sql` (tik testiniams duomenims)
+   9. `supabase/migrations/20261103000000_advance.sql`
+   10. `supabase/seed.sql` (tik testiniams duomenims)
 3. **Authentication → Sign In / Providers**: išjunkite **Allow new users to sign up** (paskyras kuria tik vadovai per Edge Function).
 4. Įkelkite Edge Functions (`create-employee`, `reset-employee-password`, `notify`):
    ```bash
@@ -64,6 +65,14 @@ Veikia tik development / production build'e (ne Expo Go). Android'ui reikia Fire
 ## Išlaidų ataskaita
 
 Patvirtintai komandiruotei: darbuotojas prideda išlaidas su kvitais → **Pateikti ataskaitą** (išlaidos užrakinamos) → buhalteris **Patikrinta** arba **Grąžinti taisyti** (su komentaru) → **Apmokėta**.
+
+## Avansas ir atsiskaitymas
+
+Buhalteris komandiruotėje įrašo išmokėtą avansą. Programėlė apskaičiuoja: išlaidos + dienpinigiai − avansas = **mokėtina darbuotojui** arba **darbuotojas grąžina**. Tas pats atsispindi PDF ir Excel eksporte.
+
+## Ataskaitos
+
+Apžvalga arba Tvirtinimai / Išlaidos → **Ataskaitos** (vadovas — savo padalinio, buhalteris ir admin — visos įmonės): suvestinė, planas ir faktas, išlaidos pagal padalinį, šalį, mėnesį ir rūšį, eksportas į Excel (CSV).
 
 ## Dienpinigiai
 

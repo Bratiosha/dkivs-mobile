@@ -1,10 +1,10 @@
 import {
   ActivityIndicator,
   Pressable,
-  Text,
   type PressableProps,
 } from "react-native";
 
+import { Text } from "@/components/ui/Text";
 import { cn } from "@/utils/cn";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
@@ -18,14 +18,14 @@ interface ButtonProps extends Omit<PressableProps, "children"> {
 
 const containerByVariant: Record<Variant, string> = {
   primary: "bg-brand-600 active:bg-brand-700",
-  secondary: "bg-surface border border-surface-border active:bg-surface-muted",
+  secondary: "border border-brand-600 bg-surface active:bg-brand-50",
   ghost: "bg-transparent active:bg-brand-50",
-  danger: "bg-danger-50 active:opacity-80",
+  danger: "border border-danger-600 bg-surface active:bg-danger-50",
 };
 
 const textByVariant: Record<Variant, string> = {
   primary: "text-white",
-  secondary: "text-ink",
+  secondary: "text-brand-600",
   ghost: "text-brand-600",
   danger: "text-danger-600",
 };
@@ -46,19 +46,24 @@ export function Button({
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
       className={cn(
-        "h-14 flex-row items-center justify-center rounded-2xl px-5",
+        "h-[52px] flex-row items-center justify-center rounded-xl px-5",
         containerByVariant[variant],
-        isDisabled && "opacity-60",
+        isDisabled && "opacity-50",
         className,
       )}
       {...props}
     >
       {loading ? (
         <ActivityIndicator
-          color={variant === "primary" ? "#FFFFFF" : "#2557D6"}
+          color={variant === "primary" ? "#FFFFFF" : "#0D2B4E"}
         />
       ) : (
-        <Text className={cn("text-base font-semibold", textByVariant[variant])}>
+        <Text
+          className={cn(
+            "font-display text-[17px] uppercase tracking-label",
+            textByVariant[variant],
+          )}
+        >
           {title}
         </Text>
       )}

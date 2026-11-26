@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 import { Alert, Card } from "@/components/ui";
 
@@ -10,13 +11,17 @@ export function TempPasswordCard({ employee }: { employee: CreatedEmployee }) {
     <View className="gap-4">
       <Card className="gap-4">
         <View className="gap-0.5">
-          <Text className="text-xs text-ink-muted">El. paštas</Text>
+          <Text className="font-display text-[12px] uppercase tracking-label text-ink-subtle">
+            El. paštas
+          </Text>
           <Text selectable className="text-base text-ink">
             {employee.email}
           </Text>
         </View>
         <View className="gap-0.5">
-          <Text className="text-xs text-ink-muted">Laikinas slaptažodis</Text>
+          <Text className="font-display text-[12px] uppercase tracking-label text-ink-subtle">
+            Laikinas slaptažodis
+          </Text>
           <Text
             selectable
             className="font-mono text-2xl font-bold tracking-widest text-ink"

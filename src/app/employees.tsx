@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/layout/EmptyState";
@@ -48,7 +49,7 @@ export default function EmployeesScreen() {
               hitSlop={12}
               className="flex-row items-center gap-1 self-start"
             >
-              <Ionicons name="chevron-back" size={20} color="#2557D6" />
+              <Ionicons name="chevron-back" size={20} color="#0D2B4E" />
               <Text className="text-base font-medium text-brand-600">
                 Atgal
               </Text>

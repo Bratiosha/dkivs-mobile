@@ -1,17 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import {
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/layout/EmptyState";
 import { Alert, Button, Card } from "@/components/ui";
-import { APPROVER_ROLES } from "@/constants/roles";
+import { APPROVER_ROLES, TRIP_REVIEWER_ROLES } from "@/constants/roles";
 import { useSession } from "@/features/auth";
 import { StatTile, WelcomeCard } from "@/features/dashboard";
 import {
@@ -28,6 +23,7 @@ export default function DashboardScreen() {
   const router = useRouter();
   const session = useSession();
   const canApprove = APPROVER_ROLES.includes(session.user.role);
+  const canSeeReports = TRIP_REVIEWER_ROLES.includes(session.user.role);
 
   const myTrips = useMyTrips();
   const expenses = useMyExpenseTotal();
@@ -87,19 +83,39 @@ export default function DashboardScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push("/approvals")}
-            className="flex-row items-center gap-3 rounded-3xl bg-brand-50 p-5 active:opacity-80"
+            className="flex-row items-center gap-3 rounded-2xl bg-brand-50 p-5 active:opacity-80"
           >
-            <Ionicons name="checkmark-done-outline" size={24} color="#1D44AB" />
+            <Ionicons name="checkmark-done-outline" size={24} color="#081E38" />
             <Text className="flex-1 text-base font-semibold text-brand-700">
               Jūsų sprendimo laukia prašymų: {waitingForMe}
             </Text>
-            <Ionicons name="chevron-forward" size={20} color="#1D44AB" />
+            <Ionicons name="chevron-forward" size={20} color="#081E38" />
+          </Pressable>
+        )}
+
+        {canSeeReports && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/reports")}
+            className="flex-row items-center gap-3 rounded-2xl border border-surface-border bg-surface p-5 active:bg-brand-50"
+          >
+            <Ionicons name="bar-chart-outline" size={24} color="#0D2B4E" />
+            <View className="flex-1 gap-0.5">
+              <Text className="font-display text-lg uppercase tracking-wide text-ink">
+                Ataskaitos
+              </Text>
+              <Text className="text-sm text-ink-muted">
+                Išlaidos pagal padalinį, šalį ir mėnesį, planas ir faktas,
+                eksportas į Excel
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#8C96A5" />
           </Pressable>
         )}
 
         <View className="gap-3">
           <View className="flex-row items-center justify-between">
-            <Text className="text-lg font-semibold text-ink">
+            <Text className="font-display text-xl uppercase tracking-wide text-ink">
               Artimiausios komandiruotės
             </Text>
             {trips.length > 0 && (

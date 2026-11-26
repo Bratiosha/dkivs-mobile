@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 import { Avatar, Badge } from "@/components/ui";
 import { ROLE_LABELS, USER_STATUS_LABELS } from "@/constants/roles";
@@ -23,7 +24,7 @@ export function EmployeeListItem({
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      className="flex-row items-center gap-3 rounded-3xl border border-surface-border bg-surface p-4 active:bg-surface-muted"
+      className="flex-row items-center gap-3 rounded-2xl border border-surface-border bg-surface p-4 active:bg-surface-muted"
     >
       <Avatar initials={getInitials(employee)} />
       <View className="flex-1 gap-1">
@@ -51,7 +52,7 @@ export function EmployeeListItem({
           )}
         </View>
       </View>
-      <Ionicons name="chevron-forward" size={20} color="#94A3B8" />
+      <Ionicons name="chevron-forward" size={20} color="#8C96A5" />
     </Pressable>
   );
 }

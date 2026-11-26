@@ -1,0 +1,178 @@
+@startuml DKIVS klasių diagrama
+' DKIVS — klasių diagrama (domeno modelis).
+' Klasės atitinka duomenų bazės lenteles (supabase/migrations),
+' metodai — sistemos veiksmus (DB funkcijos ir Edge Functions).
+' Peržiūrėti / eksportuoti PNG: https://www.plantuml.com/plantuml arba
+' VS Code plėtinys „PlantUML“.
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0D2B4E
+  HeaderBackgroundColor #EAF0F7
+}
+hide empty members
+
+class Organization {
+  + id : UUID
+  + name : string
+  + code : string
+}
+
+class Department {
+  + id : UUID
+  + name : string
+}
+
+class Employee {
+  + id : UUID
+  + firstName : string
+  + lastName : string
+  + email : string
+  + position : string
+  + role : Role
+  + status : UserStatus
+  + mustChangePassword : boolean
+  --
+  + login(email, password) : Session
+  + changePassword(newPassword, currentPassword)
+  + logout()
+  + createEmployee(data) : TempPassword
+  + updateEmployee(role, department, status)
+  + resetPassword() : TempPassword
+}
+
+class TripRequest {
+  + id : UUID
+  + destination : string
+  + country : string
+  + purpose : string
+  + description : string
+  + hostOrganization : string
+  + expectedResults : string
+  + startDate : Date
+  + endDate : Date
+  + transport : TransportType
+  + accommodationNeeded : boolean
+  + advanceNeeded : boolean
+  + substitute : string
+  + costTransport : decimal
+  + costAccommodation : decimal
+  + costOther : decimal
+  + estimatedCost : decimal
+  + status : TripStatus
+  + decidedAt : DateTime
+  + decisionComment : string
+  + reportStatus : ReportStatus
+  + reportSubmittedAt : DateTime
+  + reportComment : string
+  + perDiemDays : int
+  + perDiemRate : decimal
+  + perDiemAmount : decimal
+  + advanceAmount : decimal
+  + paidAt : DateTime
+  --
+  + submit()
+  + decide(approve, comment)
+  + cancel()
+  + submitReport()
+  + reviewReport(action, comment)
+  + recordAdvance(amount)
+  + calculatePerDiem() : decimal
+  + calculateSettlement() : decimal
+}
+
+class TripExpense {
+  + id : UUID
+  + category : ExpenseCategory
+  + amount : decimal
+  + spentOn : Date
+  + description : string
+  + receiptPath : string
+  --
+  + create(receiptPhoto)
+  + remove()
+}
+
+class PerDiemRate {
+  + country : string
+  + officialName : string
+  + amount : decimal
+  + isFallback : boolean
+  --
+  + {static} rateFor(country) : decimal
+}
+
+class PushToken {
+  + token : string
+  + platform : string
+  + updatedAt : DateTime
+  --
+  + register()
+  + unregister()
+}
+
+enum Role {
+  employee
+  manager
+  finance
+  admin
+}
+
+enum UserStatus {
+  invited
+  active
+  disabled
+}
+
+enum TripStatus {
+  pending
+  approved
+  rejected
+  cancelled
+}
+
+enum ReportStatus {
+  open
+  submitted
+  returned
+  verified
+  paid
+}
+
+enum TransportType {
+  own_car
+  company_car
+  plane
+  public_transport
+  other
+}
+
+enum ExpenseCategory {
+  transport
+  fuel
+  accommodation
+  meals
+  other
+}
+
+Organization "1" *-- "1..*" Department : turi
+Organization "1" *-- "*" Employee : įdarbina
+Department "1" o-- "*" Employee : priklauso
+Employee "1" --> "*" TripRequest : pateikia
+Employee "0..1" --> "*" TripRequest : tvirtina
+Employee "0..1" --> "*" TripRequest : tikrina ataskaitą
+Department "1" --> "*" TripRequest : padalinio prašymai
+TripRequest "1" *-- "*" TripExpense : išlaidos
+Employee "1" *-- "*" PushToken : įrenginiai
+TripRequest "*" ..> "1" PerDiemRate : dienpinigiai pagal šalį
+
+Employee ..> Role
+Employee ..> UserStatus
+TripRequest ..> TripStatus
+TripRequest ..> ReportStatus
+TripRequest ..> TransportType
+TripExpense ..> ExpenseCategory
+
+@enduml

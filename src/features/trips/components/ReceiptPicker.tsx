@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
-import { Image, Platform, Pressable, Text, View } from "react-native";
+import { Image, Platform, Pressable, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
-import { Alert, Button } from "@/components/ui";
+import { Alert, Button, FieldLabel } from "@/components/ui";
 
 export type PickedReceipt = { uri: string; mimeType?: string | null };
 
@@ -44,7 +45,7 @@ export function ReceiptPicker({
 
   return (
     <View className="gap-1.5">
-      <Text className="text-sm font-medium text-ink">Kvitas</Text>
+      <FieldLabel>Kvitas</FieldLabel>
       {error && <Alert message={error} />}
 
       {value ? (
@@ -52,7 +53,13 @@ export function ReceiptPicker({
           <Image
             source={{ uri: value.uri }}
             accessibilityLabel="Kvito nuotrauka"
-            className="h-56 w-full rounded-2xl bg-surface-muted"
+            // Dydis per style — className ant Image ne visur pritaikomas
+            style={{
+              width: "100%",
+              height: 224,
+              borderRadius: 12,
+              backgroundColor: "#ECEFF3",
+            }}
             resizeMode="contain"
           />
           <Pressable
@@ -60,7 +67,7 @@ export function ReceiptPicker({
             onPress={() => onChange(null)}
             className="flex-row items-center gap-1 self-start py-1"
           >
-            <Ionicons name="trash-outline" size={16} color="#DC2626" />
+            <Ionicons name="trash-outline" size={16} color="#C8371E" />
             <Text className="text-sm font-medium text-danger-600">
               Pašalinti nuotrauką
             </Text>

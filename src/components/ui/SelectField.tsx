@@ -1,15 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
-import {
-  FlatList,
-  Modal,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { FlatList, Modal, Pressable, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { FieldLabel } from "@/components/ui/FieldLabel";
+import { Text } from "@/components/ui/Text";
+import { FONTS } from "@/constants/fonts";
 import { cn } from "@/utils/cn";
 
 export interface SelectOption {
@@ -58,17 +54,17 @@ export function SelectField({
 
   return (
     <View className="gap-1.5">
-      <Text className="text-sm font-medium text-ink">{label}</Text>
+      <FieldLabel>{label}</FieldLabel>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${selected?.label ?? placeholder}`}
         onPress={() => setOpen(true)}
         className={cn(
-          "h-14 flex-row items-center gap-3 rounded-2xl border bg-surface px-4",
+          "h-[52px] flex-row items-center gap-3 rounded-xl border bg-surface px-4",
           error ? "border-danger-600" : "border-surface-border",
         )}
       >
-        {icon && <Ionicons name={icon} size={20} color="#94A3B8" />}
+        {icon && <Ionicons name={icon} size={20} color="#8C96A5" />}
         <Text
           className={cn(
             "flex-1 text-base",
@@ -78,7 +74,7 @@ export function SelectField({
         >
           {selected?.label ?? (value || placeholder)}
         </Text>
-        <Ionicons name="chevron-down" size={18} color="#94A3B8" />
+        <Ionicons name="chevron-down" size={18} color="#8C96A5" />
       </Pressable>
       {error ? (
         <Text className="text-sm text-danger-600">{error}</Text>
@@ -94,22 +90,25 @@ export function SelectField({
       >
         <SafeAreaView className="flex-1 bg-surface-muted">
           <View className="flex-row items-center justify-between px-6 pb-3 pt-4">
-            <Text className="text-xl font-bold text-ink">{label}</Text>
+            <Text className="font-display text-2xl font-bold uppercase tracking-wide text-ink">
+              {label}
+            </Text>
             <Pressable accessibilityRole="button" onPress={close} hitSlop={12}>
-              <Text className="text-base font-semibold text-brand-600">
+              <Text className="font-display text-[17px] uppercase tracking-label text-brand-600">
                 Uždaryti
               </Text>
             </Pressable>
           </View>
-          <View className="mx-6 mb-3 h-12 flex-row items-center gap-2 rounded-2xl border border-surface-border bg-surface px-4">
-            <Ionicons name="search" size={18} color="#94A3B8" />
+          <View className="mx-6 mb-3 h-12 flex-row items-center gap-2 rounded-xl border border-surface-border bg-surface px-4">
+            <Ionicons name="search" size={18} color="#8C96A5" />
             <TextInput
               value={query}
               onChangeText={setQuery}
               placeholder="Ieškoti…"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#8C96A5"
               autoFocus
               autoCorrect={false}
+              style={{ fontFamily: FONTS.body }}
               className="flex-1 text-base text-ink"
             />
           </View>
@@ -139,10 +138,12 @@ export function SelectField({
                     {item.label}
                   </Text>
                   {item.hint && (
-                    <Text className="text-sm text-ink-muted">{item.hint}</Text>
+                    <Text className="font-mono text-sm text-ink-muted">
+                      {item.hint}
+                    </Text>
                   )}
                   {isSelected && (
-                    <Ionicons name="checkmark" size={20} color="#2557D6" />
+                    <Ionicons name="checkmark" size={20} color="#0D2B4E" />
                   )}
                 </Pressable>
               );

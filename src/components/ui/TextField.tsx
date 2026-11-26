@@ -1,13 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState, type ComponentRef, type Ref } from "react";
-import {
-  Pressable,
-  Text,
-  TextInput,
-  View,
-  type TextInputProps,
-} from "react-native";
-
+import { Pressable, TextInput, View, type TextInputProps } from "react-native";
+import { FieldLabel } from "@/components/ui/FieldLabel";
+import { Text } from "@/components/ui/Text";
+import { FONTS } from "@/constants/fonts";
 import { cn } from "@/utils/cn";
 
 export interface TextFieldProps extends TextInputProps {
@@ -36,17 +32,17 @@ export function TextField({
 
   return (
     <View className="gap-1.5">
-      <Text className="text-sm font-medium text-ink">{label}</Text>
+      <FieldLabel>{label}</FieldLabel>
 
       <View
         className={cn(
-          "flex-row gap-3 rounded-2xl border bg-surface px-4",
+          "flex-row gap-3 rounded-xl border bg-surface px-4",
           // Kelių eilučių laukas auga kartu su tekstu
-          multiline ? "min-h-32 items-start py-3" : "h-14 items-center",
+          multiline ? "min-h-32 items-start py-3" : "h-[52px] items-center",
           error
             ? "border-danger-600"
             : focused
-              ? "border-brand-500"
+              ? "border-brand-600"
               : "border-surface-border",
         )}
       >
@@ -54,15 +50,16 @@ export function TextField({
           <Ionicons
             name={icon}
             size={20}
-            color={focused ? "#2557D6" : "#94A3B8"}
+            color={focused ? "#0D2B4E" : "#8C96A5"}
           />
         )}
         <TextInput
           ref={ref}
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor="#8C96A5"
           secureTextEntry={hidden}
           multiline={multiline}
           textAlignVertical={multiline ? "top" : undefined}
+          style={{ fontFamily: FONTS.body }}
           className={cn(
             "flex-1 text-base text-ink",
             multiline && "min-h-24",
@@ -90,7 +87,7 @@ export function TextField({
             <Ionicons
               name={hidden ? "eye-outline" : "eye-off-outline"}
               size={20}
-              color="#64748B"
+              color="#5A6577"
             />
           </Pressable>
         )}

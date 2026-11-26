@@ -1,35 +1,51 @@
-import { Ionicons } from "@expo/vector-icons";
-import { Text, View } from "react-native";
+import React from "react";
+import { View } from "react-native";
 
+import { Text } from "@/components/ui/Text";
 import { ROLE_LABELS } from "@/constants/roles";
 import type { Session } from "@/types/domain";
-import React from "react";
 
+function PassField({ label, value }: { label: string; value: string }) {
+  return (
+    <View className="min-w-0 flex-1 gap-0.5">
+      <Text className="font-display text-[12px] uppercase tracking-label text-brand-200">
+        {label}
+      </Text>
+      <Text className="text-[15px] font-semibold text-white" numberOfLines={2}>
+        {value}
+      </Text>
+    </View>
+  );
+}
+
+/** Darbuotojo „pažymėjimas“: vardas, įmonė, padalinys, rolė. */
 export function WelcomeCard({ session }: { session: Session }) {
   const { user, organization, department } = session;
 
   return (
-    <View className="gap-4 rounded-3xl bg-brand-600 p-5">
-      <View className="gap-1">
-        <Text className="text-sm text-brand-100">Sveiki sugrįžę,</Text>
-        <Text className="text-2xl font-bold text-white">
-          {user.firstName} {user.lastName}
+    <View className="gap-4 rounded-2xl bg-brand-600 p-5">
+      <View className="flex-row items-center justify-between">
+        <Text className="font-display text-[13px] uppercase tracking-label text-brand-200">
+          Sveiki sugrįžę
         </Text>
+        {/* Įmonės kodas — kaip aviakompanijos kodas bilietuose */}
+        <View className="rounded-md bg-signal px-2 py-0.5">
+          <Text className="font-mono text-[13px] font-bold text-brand-700">
+            {organization.code}
+          </Text>
+        </View>
       </View>
 
-      <View className="gap-2 rounded-2xl bg-brand-700 p-4">
-        <View className="flex-row items-center gap-2">
-          <Ionicons name="business" size={16} color="#DCE7FE" />
-          <Text className="text-sm font-medium text-white">
-            {organization.name}
-          </Text>
-        </View>
-        <View className="flex-row items-center gap-2">
-          <Ionicons name="people" size={16} color="#DCE7FE" />
-          <Text className="text-sm text-brand-100">
-            {department.name} · {ROLE_LABELS[user.role]}
-          </Text>
-        </View>
+      <Text className="font-display text-[34px] font-bold uppercase leading-9 tracking-wide text-white">
+        {user.firstName} {user.lastName}
+      </Text>
+
+      <View className="border-t border-dashed border-brand-200/40" />
+
+      <View className="flex-row gap-4">
+        <PassField label="Įmonė" value={organization.name} />
+        <PassField label="Padalinys" value={department.name} />
+        <PassField label="Rolė" value={ROLE_LABELS[user.role]} />
       </View>
     </View>
   );

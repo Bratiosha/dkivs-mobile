@@ -7,34 +7,45 @@ module.exports = {
   darkMode: "class",
   theme: {
     extend: {
+      // Kelionės dokumento stilius: tamsiai mėlyna iš ikonos, popierinis
+      // bilietas ant vėsaus pilko pagrindo, gintarinis švieslentės akcentas.
       colors: {
         brand: {
-          50: "#EEF4FF",
-          100: "#DCE7FE",
-          200: "#B9CEFD",
-          500: "#3B6FF2",
-          600: "#2557D6",
-          700: "#1D44AB",
-          900: "#132B66",
+          50: "#EAF0F7",
+          100: "#D3DFEC",
+          200: "#A9BDD6",
+          500: "#1E5BD8",
+          600: "#0D2B4E",
+          700: "#081E38",
+          900: "#04101F",
+        },
+        // Išvykimų švieslentės gintaras — tik akcentams
+        signal: {
+          DEFAULT: "#FFB21A",
+          50: "#FFF4DA",
+          700: "#7A4E00",
         },
         ink: {
-          DEFAULT: "#0F172A",
-          muted: "#64748B",
-          subtle: "#94A3B8",
+          DEFAULT: "#0E1726",
+          muted: "#5A6577",
+          subtle: "#8C96A5",
         },
         surface: {
           DEFAULT: "#FFFFFF",
-          muted: "#F5F7FB",
-          border: "#E2E8F0",
+          muted: "#ECEFF3",
+          border: "#D8DDE5",
         },
         danger: {
-          50: "#FEF2F2",
-          600: "#DC2626",
+          50: "#FDEEEC",
+          600: "#C8371E",
         },
         success: {
-          50: "#ECFDF5",
-          600: "#059669",
+          50: "#E5F4EC",
+          600: "#11804F",
         },
+      },
+      letterSpacing: {
+        label: "0.08em",
       },
     },
   },

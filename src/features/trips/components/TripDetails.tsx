@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 import { Badge, Card } from "@/components/ui";
 import { TRANSPORT_LABELS, TRIP_STATUS_LABELS } from "@/constants/trips";
@@ -15,7 +16,9 @@ function Field({ label, value }: { label: string; value: string }) {
   if (!value) return null;
   return (
     <View className="gap-0.5">
-      <Text className="text-xs text-ink-muted">{label}</Text>
+      <Text className="font-display text-[12px] uppercase tracking-label text-ink-subtle">
+        {label}
+      </Text>
       <Text className="text-base leading-6 text-ink">{value}</Text>
     </View>
   );
@@ -30,7 +33,7 @@ function SectionCard({
 }) {
   return (
     <View className="gap-2">
-      <Text className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
+      <Text className="font-display text-[13px] uppercase tracking-label text-ink-muted">
         {title}
       </Text>
       <Card className="gap-4">{children}</Card>
@@ -55,7 +58,7 @@ export function TripDetails({ trip }: { trip: TripRequest }) {
           label={TRIP_STATUS_LABELS[trip.status]}
           tone={STATUS_TONES[trip.status]}
         />
-        <Text className="text-2xl font-bold text-ink">
+        <Text className="font-display text-[34px] font-bold uppercase leading-9 tracking-wide text-ink">
           {trip.destination}, {trip.country}
         </Text>
         <Text className="text-base text-ink-muted">

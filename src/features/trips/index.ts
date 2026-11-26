@@ -10,5 +10,8 @@ export {
   useMyTrips,
   useTrip,
 } from "./hooks/useTrips";
+export { usePerDiemRates } from "./hooks/usePerDiemRates";
 export { formatMoney } from "./format";
+export { calculatePerDiem } from "./perDiem";
+export { balanceLabel, calculateSettlement } from "./settlement";
 export type { ApprovalFilter } from "./types";

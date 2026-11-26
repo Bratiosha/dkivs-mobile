@@ -1,29 +1,66 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { Badge } from "@/components/ui";
-import { REPORT_STATUS_LABELS, TRIP_STATUS_LABELS } from "@/constants/trips";
+import { Text } from "@/components/ui/Text";
+import {
+  REPORT_STATUS_LABELS,
+  TRANSPORT_LABELS,
+  TRIP_STATUS_LABELS,
+} from "@/constants/trips";
 import type { TripRequest } from "@/types/domain";
-import { daysBetween, formatDateRange } from "@/utils/date";
+import { daysBetween, formatDayMonth } from "@/utils/date";
 import { getFullName } from "@/utils/user";
 
 import { formatMoney, REPORT_STATUS_TONES, STATUS_TONES } from "../format";
 
-function Detail({
-  icon,
-  text,
+/** Bilieto laukas: mažas užrašas ir reikšmė. */
+function Field({
+  label,
+  value,
+  mono = false,
+  align = "left",
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
-  text: string;
+  label: string;
+  value: string;
+  mono?: boolean;
+  align?: "left" | "right";
 }) {
   return (
-    <View className="flex-row items-center gap-2">
-      <Ionicons name={icon} size={16} color="#64748B" />
-      <Text className="flex-1 text-sm text-ink-muted">{text}</Text>
+    <View
+      className={
+        align === "right" ? "flex-1 items-end gap-0.5" : "flex-1 gap-0.5"
+      }
+    >
+      <Text className="font-display text-[12px] uppercase tracking-label text-ink-subtle">
+        {label}
+      </Text>
+      <Text
+        className={
+          mono
+            ? "font-mono text-[15px] text-ink"
+            : "text-[15px] font-medium text-ink"
+        }
+        numberOfLines={1}
+      >
+        {value}
+      </Text>
     </View>
   );
 }
 
+/** Perforacijos linija su įpjovomis kraštuose — kaip nuplėšiamas talonas. */
+function Perforation() {
+  return (
+    <View className="relative my-4 justify-center">
+      <View className="border-t border-dashed border-surface-border" />
+      <View className="absolute -left-[30px] h-5 w-5 rounded-full bg-surface-muted" />
+      <View className="absolute -right-[30px] h-5 w-5 rounded-full bg-surface-muted" />
+    </View>
+  );
+}
+
+/** Komandiruotė kaip įlaipinimo talonas. */
 export function TripCard({
   trip,
   showEmployee = false,
@@ -35,26 +72,34 @@ export function TripCard({
   onPress: () => void;
 }) {
   const days = daysBetween(trip.startDate, trip.endDate);
+  // Patvirtintai — ataskaitos eiga informatyvesnė už „Patvirtinta“
+  const showReport = trip.status === "approved" && trip.reportStatus !== "open";
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={`${trip.destination}, ${trip.country}, ${trip.startDate} – ${trip.endDate}`}
       onPress={onPress}
-      className="gap-3 rounded-3xl border border-surface-border bg-surface p-5 active:bg-surface-muted"
+      className="rounded-2xl border border-surface-border bg-surface px-5 py-4 active:bg-brand-50"
     >
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1 gap-0.5">
           {showEmployee && (
-            <Text className="text-sm font-medium text-brand-600">
+            <Text className="text-[14px] font-semibold text-brand-500">
               {getFullName(trip.employee)}
             </Text>
           )}
-          <Text className="text-lg font-semibold text-ink">
-            {trip.destination}, {trip.country}
+          <Text
+            className="font-display text-[30px] font-bold uppercase leading-8 tracking-wide text-ink"
+            numberOfLines={1}
+          >
+            {trip.destination}
+          </Text>
+          <Text className="text-[14px] text-ink-muted" numberOfLines={1}>
+            {trip.country} · {trip.purpose}
           </Text>
         </View>
-        {/* Patvirtintai — ataskaitos eiga informatyvesnė už „Patvirtinta“ */}
-        {trip.status === "approved" && trip.reportStatus !== "open" ? (
+        {showReport ? (
           <Badge
             label={REPORT_STATUS_LABELS[trip.reportStatus]}
             tone={REPORT_STATUS_TONES[trip.reportStatus]}
@@ -66,23 +111,49 @@ export function TripCard({
           />
         )}
       </View>
-      <Text className="text-sm text-ink" numberOfLines={2}>
-        {trip.purpose}
-      </Text>
-      <View className="flex-row items-end gap-2">
-        <View className="flex-1 gap-1.5">
-          <Detail
-            icon="calendar-outline"
-            text={`${formatDateRange(trip.startDate, trip.endDate)} · ${days} d.`}
-          />
-          {trip.estimatedCost !== null && (
-            <Detail
-              icon="cash-outline"
-              text={formatMoney(trip.estimatedCost)}
-            />
-          )}
+
+      {/* Išvykimas → grįžimas */}
+      <View className="mt-4 flex-row items-end">
+        <View className="gap-0.5">
+          <Text className="font-display text-[12px] uppercase tracking-label text-ink-subtle">
+            Išvyksta
+          </Text>
+          <Text className="font-mono text-[20px] font-bold text-ink">
+            {formatDayMonth(trip.startDate)}
+          </Text>
         </View>
-        <Ionicons name="chevron-forward" size={20} color="#94A3B8" />
+        <View className="flex-1 items-center px-3 pb-1.5">
+          <Text className="font-mono text-[12px] text-ink-muted">
+            {days} d.
+          </Text>
+          <View className="w-full flex-row items-center gap-1">
+            <View className="flex-1 border-t border-dashed border-ink-subtle" />
+            <Ionicons name="airplane" size={14} color="#0D2B4E" />
+            <View className="flex-1 border-t border-dashed border-ink-subtle" />
+          </View>
+        </View>
+        <View className="items-end gap-0.5">
+          <Text className="font-display text-[12px] uppercase tracking-label text-ink-subtle">
+            Grįžta
+          </Text>
+          <Text className="font-mono text-[20px] font-bold text-ink">
+            {formatDayMonth(trip.endDate)}
+          </Text>
+        </View>
+      </View>
+
+      <Perforation />
+
+      <View className="flex-row gap-4">
+        <Field label="Transportas" value={TRANSPORT_LABELS[trip.transport]} />
+        <Field
+          label="Planuota"
+          value={
+            trip.estimatedCost !== null ? formatMoney(trip.estimatedCost) : "—"
+          }
+          mono
+          align="right"
+        />
       </View>
     </Pressable>
   );

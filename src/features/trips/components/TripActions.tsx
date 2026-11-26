@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 import { Alert, Button, Card, TextField } from "@/components/ui";
 import { useSession } from "@/features/auth";
@@ -54,7 +55,9 @@ export function TripActions({
   if (canDecide) {
     return (
       <Card className="gap-4">
-        <Text className="text-lg font-semibold text-ink">Jūsų sprendimas</Text>
+        <Text className="font-display text-xl uppercase tracking-wide text-ink">
+          Jūsų sprendimas
+        </Text>
         {error && <Alert message={error} />}
         <TextField
           label="Komentaras"

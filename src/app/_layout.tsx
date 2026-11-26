@@ -1,5 +1,15 @@
 import "../global.css";
 
+// Importuojama po vieną storį — kitaip į programėlę patektų visi (~50 failų)
+import { Barlow_400Regular } from "@expo-google-fonts/barlow/400Regular";
+import { Barlow_500Medium } from "@expo-google-fonts/barlow/500Medium";
+import { Barlow_600SemiBold } from "@expo-google-fonts/barlow/600SemiBold";
+import { Barlow_700Bold } from "@expo-google-fonts/barlow/700Bold";
+import { BarlowCondensed_600SemiBold } from "@expo-google-fonts/barlow-condensed/600SemiBold";
+import { BarlowCondensed_700Bold } from "@expo-google-fonts/barlow-condensed/700Bold";
+import { JetBrainsMono_500Medium } from "@expo-google-fonts/jetbrains-mono/500Medium";
+import { JetBrainsMono_700Bold } from "@expo-google-fonts/jetbrains-mono/700Bold";
+import { useFonts } from "expo-font";
 import { router, Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -22,6 +32,16 @@ export default function RootLayout() {
     (s) => s.session?.user.mustChangePassword ?? false,
   );
   const restore = useAuthStore((s) => s.restore);
+  const [fontsLoaded, fontError] = useFonts({
+    Barlow_400Regular,
+    Barlow_500Medium,
+    Barlow_600SemiBold,
+    Barlow_700Bold,
+    BarlowCondensed_600SemiBold,
+    BarlowCondensed_700Bold,
+    JetBrainsMono_500Medium,
+    JetBrainsMono_700Bold,
+  });
   const [introDone, setIntroDone] = useState(false);
   const finishIntro = useCallback(() => setIntroDone(true), []);
 
@@ -41,6 +61,10 @@ export default function RootLayout() {
       router.push({ pathname: "/trip/[id]", params: { id: tripId } }),
     );
   }, [canUseApp]);
+
+  // Kol kraunami šriftai, lieka sisteminis splash (kad tekstas neperšoktų).
+  // Nepavykus įkelti — tęsiama su sistemos šriftu.
+  if (!fontsLoaded && !fontError) return null;
 
   return (
     <SafeAreaProvider>
@@ -78,6 +102,7 @@ function AppNavigator({
         <Stack.Screen name="trip/[id]" />
         <Stack.Screen name="employees" />
         <Stack.Screen name="employees/[id]" />
+        <Stack.Screen name="reports" />
       </Stack.Protected>
       {/* Su laikinu slaptažodžiu pasiekiamas tik slaptažodžio keitimas */}
       <Stack.Protected guard={isSignedIn && mustChangePassword}>

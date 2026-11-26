@@ -1,15 +1,36 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
-import type { ColorValue } from "react-native";
+import { View, type ColorValue } from "react-native";
 
+import { FONTS } from "@/constants/fonts";
 import { APPROVER_ROLES, TRIP_REVIEWER_ROLES } from "@/constants/roles";
 import { useSession } from "@/features/auth";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
+// Aktyvus skirtukas — gintarinis brūkšnys viršuje, kaip švieslentėje
 const tabIcon = (name: IconName) =>
-  function TabIcon({ color, size }: { color: ColorValue; size: number }) {
-    return <Ionicons name={name} size={size} color={color as string} />;
+  function TabIcon({
+    color,
+    size,
+    focused,
+  }: {
+    color: ColorValue;
+    size: number;
+    focused: boolean;
+  }) {
+    return (
+      <View className="items-center">
+        <View
+          className={
+            focused
+              ? "mb-1.5 h-[3px] w-7 rounded-full bg-signal"
+              : "mb-1.5 h-[3px] w-7"
+          }
+        />
+        <Ionicons name={name} size={size - 2} color={color as string} />
+      </View>
+    );
   };
 
 export default function AppLayout() {
@@ -21,9 +42,15 @@ export default function AppLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#2557D6",
-        tabBarInactiveTintColor: "#94A3B8",
-        tabBarStyle: { borderTopColor: "#E2E8F0" },
+        tabBarActiveTintColor: "#0D2B4E",
+        tabBarInactiveTintColor: "#8C96A5",
+        tabBarStyle: { borderTopColor: "#D8DDE5" },
+        tabBarLabelStyle: {
+          fontFamily: FONTS.display,
+          fontSize: 12,
+          letterSpacing: 0.6,
+          textTransform: "uppercase",
+        },
       }}
     >
       <Tabs.Screen

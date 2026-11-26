@@ -9,6 +9,7 @@ import { getFullName } from "@/utils/user";
 
 import { formatDateTime, formatMoney } from "../format";
 import type { PerDiem } from "../perDiem";
+import { balanceLabel, calculateSettlement } from "../settlement";
 
 const escape = (value: string) =>
   value
@@ -40,7 +41,12 @@ export function buildReportHtml({
   receipts: Map<string, string>;
 }): string {
   const expensesTotal = expenses.reduce((sum, e) => sum + e.amount, 0);
-  const total = expensesTotal + (perDiem?.amount ?? 0);
+  const settlement = calculateSettlement(
+    expensesTotal,
+    perDiem?.amount ?? 0,
+    trip.advanceAmount,
+  );
+  const total = settlement.total;
   const withReceipt = expenses.filter((e) => receipts.has(e.id));
   // Priedo numeris kiekvienam kvitui
   const annexNo = new Map(withReceipt.map((e, i) => [e.id, i + 1]));
@@ -78,26 +84,26 @@ export function buildReportHtml({
 <style>
   @page { size: A4; margin: 16mm 14mm; }
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #0F172A; font-size: 11pt; margin: 0; }
-  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #2557D6; padding-bottom: 8px; margin-bottom: 14px; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #0E1726; font-size: 11pt; margin: 0; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0D2B4E; padding-bottom: 8px; margin-bottom: 14px; }
   h1 { font-size: 17pt; margin: 0; letter-spacing: 0.5px; }
-  .subtitle { color: #64748B; margin-top: 2px; }
+  .subtitle { color: #5A6577; margin-top: 2px; }
   .org { text-align: right; font-size: 10pt; color: #334155; }
-  h2 { font-size: 12pt; margin: 18px 0 6px; color: #1D44AB; }
+  h2 { font-size: 12pt; margin: 18px 0 6px; color: #081E38; }
   table { width: 100%; border-collapse: collapse; }
-  .info th { text-align: left; width: 34%; color: #64748B; font-weight: normal; padding: 3px 8px 3px 0; vertical-align: top; }
+  .info th { text-align: left; width: 34%; color: #5A6577; font-weight: normal; padding: 3px 8px 3px 0; vertical-align: top; }
   .info td { padding: 3px 0; }
   .expenses th, .expenses td { border: 1px solid #CBD5E1; padding: 5px 6px; font-size: 10pt; vertical-align: top; }
-  .expenses th { background: #EEF4FF; text-align: left; }
+  .expenses th { background: #EAF0F7; text-align: left; }
   .num { width: 28px; text-align: center; }
   .money { text-align: right; white-space: nowrap; }
   .totals { margin-top: 10px; margin-left: auto; width: 60%; }
   .totals td { padding: 4px 6px; }
-  .totals tr.grand td { border-top: 2px solid #0F172A; font-weight: bold; font-size: 12pt; }
-  .note { color: #64748B; font-size: 9pt; margin-top: 6px; }
+  .totals tr.grand td { border-top: 2px solid #0E1726; font-weight: bold; font-size: 12pt; }
+  .note { color: #5A6577; font-size: 9pt; margin-top: 6px; }
   .signatures { display: flex; gap: 24px; margin-top: 36px; }
   .signature { flex: 1; font-size: 9.5pt; color: #334155; }
-  .signature .line { border-bottom: 1px solid #0F172A; height: 28px; margin-bottom: 4px; }
+  .signature .line { border-bottom: 1px solid #0E1726; height: 28px; margin-bottom: 4px; }
   .annex { page-break-before: always; }
   .annex img { display: block; max-width: 100%; max-height: 225mm; margin: 10px auto 0; object-fit: contain; }
 </style>
@@ -145,8 +151,8 @@ export function buildReportHtml({
         : ""
     }
     <tr class="grand"><td>Iš viso atlyginti</td><td class="money">${formatMoney(total)}</td></tr>
-    <tr><td>Gautas avansas</td><td class="money">________ €</td></tr>
-    <tr><td>Mokėtina / grąžintina suma</td><td class="money">________ €</td></tr>
+    <tr><td>Gautas avansas</td><td class="money">${settlement.advance > 0 ? `− ${formatMoney(settlement.advance)}` : formatMoney(0)}</td></tr>
+    <tr class="grand"><td>${balanceLabel(settlement.balance)}</td><td class="money">${formatMoney(Math.abs(settlement.balance))}</td></tr>
   </table>
   <p class="note">
     Dienpinigiai apskaičiuoti pagal maksimalius dydžius (LR Vyriausybės 2004-04-29 nutarimas Nr. 526).

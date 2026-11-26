@@ -4,8 +4,9 @@ import {
   type FieldValues,
   type Path,
 } from "react-hook-form";
-import { Pressable, Text, View } from "react-native";
-
+import { Pressable, View } from "react-native";
+import { FieldLabel } from "@/components/ui/FieldLabel";
+import { Text } from "@/components/ui/Text";
 import { cn } from "@/utils/cn";
 
 export interface Choice {
@@ -33,7 +34,7 @@ export function FormChoiceField<T extends FieldValues>({
       name={name}
       render={({ field: { value, onChange }, fieldState: { error } }) => (
         <View className="gap-1.5">
-          <Text className="text-sm font-medium text-ink">{label}</Text>
+          <FieldLabel>{label}</FieldLabel>
           <View className="flex-row flex-wrap gap-2">
             {choices.map((choice) => {
               const selected = choice.value === value;
@@ -44,16 +45,16 @@ export function FormChoiceField<T extends FieldValues>({
                   accessibilityState={{ selected }}
                   onPress={() => onChange(choice.value)}
                   className={cn(
-                    "rounded-full border px-4 py-2.5",
+                    "rounded-lg border px-3.5 py-2.5",
                     selected
-                      ? "border-brand-600 bg-brand-50"
+                      ? "border-brand-600 bg-brand-600"
                       : "border-surface-border bg-surface active:bg-surface-muted",
                   )}
                 >
                   <Text
                     className={cn(
-                      "text-sm font-medium",
-                      selected ? "text-brand-700" : "text-ink",
+                      "text-[15px] font-medium",
+                      selected ? "text-white" : "text-ink",
                     )}
                   >
                     {choice.label}

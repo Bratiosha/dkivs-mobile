@@ -1,7 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 import { FormChoiceField } from "@/components/form/FormChoiceField";
 import { FormDateField } from "@/components/form/FormDateField";
@@ -31,7 +32,7 @@ const TRANSPORT_CHOICES = (
 
 function Section({ title }: { title: string }) {
   return (
-    <Text className="mt-4 text-xs font-semibold uppercase tracking-wide text-ink-subtle">
+    <Text className="font-display mt-4 text-[13px] uppercase tracking-label text-ink-muted">
       {title}
     </Text>
   );
@@ -162,6 +163,8 @@ export function TripRequestForm({ onSubmitted }: { onSubmitted: () => void }) {
         name="endDate"
         label="Grįžimo data"
         minimumDate={startDate || today}
+        // Kalendoriuje paryškinamas visas komandiruotės laikotarpis
+        rangeStart={startDate || undefined}
       />
       {perDiem && (
         <Alert

@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 import { Screen } from "@/components/layout/Screen";
 import { Alert } from "@/components/ui";
@@ -28,7 +29,7 @@ export default function TripScreen() {
         hitSlop={12}
         className="flex-row items-center gap-1 self-start"
       >
-        <Ionicons name="chevron-back" size={20} color="#2557D6" />
+        <Ionicons name="chevron-back" size={20} color="#0D2B4E" />
         <Text className="text-base font-medium text-brand-600">Atgal</Text>
       </Pressable>
 
@@ -46,7 +47,7 @@ export default function TripScreen() {
       ) : (
         !error && (
           <View className="flex-1 items-center justify-center py-16">
-            <ActivityIndicator color="#2557D6" />
+            <ActivityIndicator color="#0D2B4E" />
           </View>
         )
       )}

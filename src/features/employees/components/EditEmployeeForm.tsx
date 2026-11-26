@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Text } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 import { FormChoiceField } from "@/components/form/FormChoiceField";
 import { Alert, Button, Card } from "@/components/ui";
@@ -71,7 +71,9 @@ export function EditEmployeeForm({
 
   return (
     <Card className="gap-4">
-      <Text className="text-lg font-semibold text-ink">Keisti duomenis</Text>
+      <Text className="font-display text-xl uppercase tracking-wide text-ink">
+        Keisti duomenis
+      </Text>
       {serverError && <Alert message={serverError} />}
       {saved && !isDirty && (
         <Alert tone="info" message="Pakeitimai išsaugoti." />

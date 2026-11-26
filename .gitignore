@@ -33,6 +33,9 @@ yarn-error.*
 # local env files
 .env*.local
 
+# Supabase CLI vietiniai failai (prijungtas projektas, versijos)
+supabase/.temp/
+
 # Firebase service account raktas (push pranešimams) — slaptas, į git nededamas
 *firebase-adminsdk*.json
 service-account*.json

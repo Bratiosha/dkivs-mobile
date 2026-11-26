@@ -4,7 +4,8 @@ import {
   type FieldValues,
   type Path,
 } from "react-hook-form";
-import { Pressable, Switch, Text, View } from "react-native";
+import { Pressable, Switch, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 interface FormSwitchFieldProps<T extends FieldValues> {
   control: Control<T>;
@@ -29,7 +30,7 @@ export function FormSwitchField<T extends FieldValues>({
           accessibilityRole="switch"
           accessibilityState={{ checked: Boolean(value) }}
           onPress={() => onChange(!value)}
-          className="flex-row items-center gap-3 rounded-2xl border border-surface-border bg-surface px-4 py-3"
+          className="flex-row items-center gap-3 rounded-xl border border-surface-border bg-surface px-4 py-3"
         >
           <View className="flex-1 gap-0.5">
             <Text className="text-base text-ink">{label}</Text>
@@ -38,7 +39,7 @@ export function FormSwitchField<T extends FieldValues>({
           <Switch
             value={Boolean(value)}
             onValueChange={onChange}
-            trackColor={{ true: "#2557D6", false: "#E2E8F0" }}
+            trackColor={{ true: "#0D2B4E", false: "#D8DDE5" }}
             thumbColor="#FFFFFF"
           />
         </Pressable>

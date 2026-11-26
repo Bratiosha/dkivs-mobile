@@ -1,5 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+
+import { Text } from "@/components/ui/Text";
 
 interface Props {
   icon: keyof typeof Ionicons.glyphMap;
@@ -9,14 +11,14 @@ interface Props {
 
 export function EmptyState({ icon, title, description }: Props) {
   return (
-    <View className="flex-1 items-center justify-center gap-3 px-8">
-      <View className="h-16 w-16 items-center justify-center rounded-full bg-brand-50">
-        <Ionicons name={icon} size={28} color="#2557D6" />
+    <View className="flex-1 items-center justify-center gap-3 px-8 py-6">
+      <View className="h-14 w-14 items-center justify-center rounded-xl border border-dashed border-brand-200 bg-brand-50">
+        <Ionicons name={icon} size={26} color="#0D2B4E" />
       </View>
-      <Text className="text-center text-lg font-semibold text-ink">
+      <Text className="font-display text-center text-xl uppercase tracking-wide text-ink">
         {title}
       </Text>
-      <Text className="text-center text-sm leading-5 text-ink-muted">
+      <Text className="text-center text-[15px] leading-5 text-ink-muted">
         {description}
       </Text>
     </View>

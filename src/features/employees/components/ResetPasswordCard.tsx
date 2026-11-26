@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Text } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 import { Alert, Button, Card } from "@/components/ui";
 import { getErrorMessage } from "@/lib/errors";
@@ -39,7 +39,9 @@ export function ResetPasswordCard({
 
   return (
     <Card className="gap-3">
-      <Text className="text-lg font-semibold text-ink">Slaptažodis</Text>
+      <Text className="font-display text-xl uppercase tracking-wide text-ink">
+        Slaptažodis
+      </Text>
       <Text className="text-sm leading-5 text-ink-muted">
         Jei darbuotojas pamiršo slaptažodį, sugeneruokite naują laikiną. Senasis
         nustos veikti, o prisijungęs darbuotojas turės jį pasikeisti.

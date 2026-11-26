@@ -1,7 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 import { FormChoiceField } from "@/components/form/FormChoiceField";
 import { FormTextField } from "@/components/form/FormTextField";
@@ -126,7 +127,9 @@ export function CreateEmployeeForm({
         </>
       ) : (
         <Card className="gap-1">
-          <Text className="text-xs text-ink-muted">Padalinys ir rolė</Text>
+          <Text className="font-display text-[12px] uppercase tracking-label text-ink-subtle">
+            Padalinys ir rolė
+          </Text>
           <Text className="text-base text-ink">
             {department.name} · {ROLE_LABELS.employee}
           </Text>

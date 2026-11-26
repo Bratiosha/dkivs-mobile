@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 import { Screen } from "@/components/layout/Screen";
 import { AuthHeader, DemoAccounts, LoginForm } from "@/features/auth";

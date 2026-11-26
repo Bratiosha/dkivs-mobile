@@ -1,5 +1,8 @@
-import { Ionicons } from "@expo/vector-icons";
-import { Text, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
+
+import { Text } from "@/components/ui/Text";
+
+const LOGO = require("../../../../assets/icon.png");
 
 export function AuthHeader({
   title,
@@ -9,14 +12,31 @@ export function AuthHeader({
   subtitle: string;
 }) {
   return (
-    <View className="mb-8 gap-6">
-      <View className="h-14 w-14 items-center justify-center rounded-2xl bg-brand-600">
-        <Ionicons name="airplane" size={28} color="#FFFFFF" />
+    <View className="mb-8 items-center gap-5">
+      <View className="items-center gap-2">
+        {/* Dydis per style — className ant Image ne visur pritaikomas */}
+        <Image
+          source={LOGO}
+          accessibilityIgnoresInvertColors
+          style={styles.logo}
+          resizeMode="contain"
+        />
+        <Text className="font-mono text-[15px] font-bold tracking-[0.2em] text-brand-600">
+          DKIVS
+        </Text>
       </View>
-      <View className="gap-2">
-        <Text className="text-3xl font-bold text-ink">{title}</Text>
-        <Text className="text-base leading-6 text-ink-muted">{subtitle}</Text>
+      <View className="items-center gap-2">
+        <Text className="font-display text-center text-[38px] font-bold uppercase leading-10 tracking-wide text-ink">
+          {title}
+        </Text>
+        <Text className="text-center text-[16px] leading-6 text-ink-muted">
+          {subtitle}
+        </Text>
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  logo: { width: 88, height: 88 },
+});

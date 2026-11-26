@@ -1,14 +1,23 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
+import { Text } from "@/components/ui/Text";
 import { cn } from "@/utils/cn";
 
-type Tone = "brand" | "neutral" | "success" | "danger";
+export type BadgeTone = "brand" | "neutral" | "success" | "danger" | "signal";
 
-const tones: Record<Tone, { box: string; text: string }> = {
-  brand: { box: "bg-brand-50", text: "text-brand-700" },
-  neutral: { box: "bg-surface-muted", text: "text-ink-muted" },
-  success: { box: "bg-success-50", text: "text-success-600" },
-  danger: { box: "bg-danger-50", text: "text-danger-600" },
+// Kaip antspaudas dokumente: rėmelis, didžiosios raidės
+const tones: Record<BadgeTone, { box: string; text: string }> = {
+  brand: { box: "border-brand-200 bg-brand-50", text: "text-brand-600" },
+  neutral: {
+    box: "border-surface-border bg-surface-muted",
+    text: "text-ink-muted",
+  },
+  success: {
+    box: "border-success-600/30 bg-success-50",
+    text: "text-success-600",
+  },
+  danger: { box: "border-danger-600/30 bg-danger-50", text: "text-danger-600" },
+  signal: { box: "border-signal/50 bg-signal-50", text: "text-signal-700" },
 };
 
 export function Badge({
@@ -16,11 +25,21 @@ export function Badge({
   tone = "brand",
 }: {
   label: string;
-  tone?: Tone;
+  tone?: BadgeTone;
 }) {
   return (
-    <View className={cn("self-start rounded-full px-3 py-1", tones[tone].box)}>
-      <Text className={cn("text-xs font-semibold", tones[tone].text)}>
+    <View
+      className={cn(
+        "self-start rounded-md border px-2 py-0.5",
+        tones[tone].box,
+      )}
+    >
+      <Text
+        className={cn(
+          "font-display text-[13px] uppercase tracking-label",
+          tones[tone].text,
+        )}
+      >
         {label}
       </Text>
     </View>

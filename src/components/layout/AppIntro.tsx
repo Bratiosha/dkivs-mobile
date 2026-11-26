@@ -1,6 +1,8 @@
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui/Text";
+import { FONTS } from "@/constants/fonts";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -25,7 +27,7 @@ const EXIT_MS = 450;
 /** Kiek logotipas pakyla, atlaisvindamas vietą pavadinimui */
 const LOGO_RISE = 48;
 
-const BRAND = "#2557D6";
+const BRAND = "#0D2B4E";
 
 /** Banga, sklindanti iš už logotipo. offset — fazės poslinkis (0–1). */
 function Ripple({
@@ -245,7 +247,7 @@ const styles = StyleSheet.create({
     width: LOGO_SIZE * 2.2,
     height: LOGO_SIZE * 2.2,
     borderRadius: LOGO_SIZE * 1.1,
-    backgroundColor: "#EEF4FF",
+    backgroundColor: "#EAF0F7",
   },
   ripple: {
     position: "absolute",
@@ -264,26 +266,30 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   title: {
-    fontSize: 34,
-    fontWeight: "800",
-    letterSpacing: 6,
-    color: "#0F172A",
+    fontFamily: FONTS.displayBold,
+    fontSize: 40,
+    letterSpacing: 8,
+    color: "#0E1726",
   },
   subtitle: {
+    fontFamily: FONTS.display,
     fontSize: 15,
-    color: "#64748B",
+    letterSpacing: 1.2,
+    textTransform: "uppercase",
+    color: "#5A6577",
   },
   track: {
     marginTop: 28,
     width: 140,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#D8DDE5",
     overflow: "hidden",
   },
   bar: {
     height: 4,
     borderRadius: 2,
-    backgroundColor: BRAND,
+    // Gintarinis švieslentės akcentas
+    backgroundColor: "#FFB21A",
   },
 });

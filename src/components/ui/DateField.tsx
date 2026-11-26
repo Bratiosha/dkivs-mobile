@@ -1,13 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
-import DateTimePicker, {
-  DateTimePickerAndroid,
-  type DateTimePickerEvent,
-} from "@react-native-community/datetimepicker";
 import { useState } from "react";
-import { Platform, Pressable, Text, View } from "react-native";
+import { Modal, Pressable, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
+import { Button } from "@/components/ui/Button";
+import { Calendar } from "@/components/ui/Calendar";
+import { FieldLabel } from "@/components/ui/FieldLabel";
+import { Text } from "@/components/ui/Text";
 import { cn } from "@/utils/cn";
-import { fromIsoDate, toIsoDate } from "@/utils/date";
+import { formatTicketDate } from "@/utils/date";
 
 export interface DateFieldProps {
   label: string;
@@ -16,97 +17,101 @@ export interface DateFieldProps {
   onChange: (value: string) => void;
   /** YYYY-MM-DD — ankstesnių dienų pasirinkti negalima */
   minimumDate?: string;
+  /** Laikotarpio pradžia — kalendoriuje paryškinamos dienos iki pasirinktos */
+  rangeStart?: string;
   placeholder?: string;
   error?: string;
 }
 
 /**
- * Datos laukas su kalendoriumi. Android — sisteminis kalendoriaus langas,
- * iOS — kalendorius po lauku. Web versija: DateField.web.tsx.
+ * Datos laukas su DKIVS kalendoriumi (vienodas telefone ir naršyklėje).
+ * Kalendorius atsidaro apačioje iššokančiame lange.
  */
 export function DateField({
   label,
   value,
   onChange,
   minimumDate,
+  rangeStart,
   placeholder = "Pasirinkite datą",
   error,
 }: DateFieldProps) {
-  const [iosOpen, setIosOpen] = useState(false);
-
-  const current = value
-    ? fromIsoDate(value)
-    : minimumDate
-      ? fromIsoDate(minimumDate)
-      : new Date();
-  const min = minimumDate ? fromIsoDate(minimumDate) : undefined;
-
-  const handleChange = (event: DateTimePickerEvent, date?: Date) => {
-    if (event.type === "set" && date) onChange(toIsoDate(date));
-  };
-
-  const open = () => {
-    if (Platform.OS === "android") {
-      DateTimePickerAndroid.open({
-        value: current,
-        mode: "date",
-        minimumDate: min,
-        firstDayOfWeek: 1,
-        onChange: handleChange,
-      });
-    } else {
-      setIosOpen((v) => !v);
-    }
-  };
+  const [open, setOpen] = useState(false);
 
   return (
     <View className="gap-1.5">
-      <Text className="text-sm font-medium text-ink">{label}</Text>
+      <FieldLabel>{label}</FieldLabel>
 
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${value || placeholder}`}
-        onPress={open}
+        onPress={() => setOpen(true)}
         className={cn(
-          "h-14 flex-row items-center gap-3 rounded-2xl border bg-surface px-4",
+          "h-[52px] flex-row items-center gap-3 rounded-xl border bg-surface px-4",
           error
             ? "border-danger-600"
-            : iosOpen
-              ? "border-brand-500"
+            : open
+              ? "border-brand-600"
               : "border-surface-border",
         )}
       >
         <Ionicons
           name="calendar-outline"
           size={20}
-          color={iosOpen ? "#2557D6" : "#94A3B8"}
+          color={open ? "#0D2B4E" : "#8C96A5"}
         />
         <Text
-          className={cn(
-            "flex-1 text-base",
-            value ? "text-ink" : "text-ink-subtle",
-          )}
+          className={
+            value
+              ? "flex-1 font-mono text-[15px] text-ink"
+              : "flex-1 text-base text-ink-subtle"
+          }
         >
-          {value || placeholder}
+          {value ? formatTicketDate(value) : placeholder}
         </Text>
       </Pressable>
 
-      {iosOpen && (
-        <DateTimePicker
-          value={current}
-          mode="date"
-          display="inline"
-          locale="lt-LT"
-          minimumDate={min}
-          accentColor="#2557D6"
-          onChange={(event, date) => {
-            handleChange(event, date);
-            setIosOpen(false);
-          }}
-        />
-      )}
-
       {error && <Text className="text-sm text-danger-600">{error}</Text>}
+
+      <Modal
+        visible={open}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setOpen(false)}
+      >
+        <View className="flex-1 justify-end">
+          {/* Fonas — paspaudus uždaroma */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Uždaryti kalendorių"
+            onPress={() => setOpen(false)}
+            className="absolute inset-0 bg-ink/40"
+          />
+          <SafeAreaView
+            edges={["bottom"]}
+            className="w-full max-w-[520px] self-center rounded-t-2xl bg-surface"
+          >
+            <View className="gap-4 px-5 pb-4 pt-3">
+              <View className="h-1 w-10 self-center rounded-full bg-surface-border" />
+              <FieldLabel>{label}</FieldLabel>
+              <Calendar
+                value={value}
+                minimumDate={minimumDate}
+                rangeStart={rangeStart}
+                onSelect={(iso) => {
+                  onChange(iso);
+                  setOpen(false);
+                }}
+              />
+              <Button
+                title="Atšaukti"
+                variant="ghost"
+                onPress={() => setOpen(false)}
+              />
+            </View>
+          </SafeAreaView>
+        </View>
+      </Modal>
     </View>
   );
 }
