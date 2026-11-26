@@ -135,6 +135,11 @@ Padalinių ekrane admin nustato kiekvieno padalinio **metinį biudžetą** ir į
 - darbuotojas formoje mato įspėjimą, jei planuotos išlaidos viršija limitą;
 - tvirtinantis vadovas prie prašymo mato padalinio biudžeto juostą (patvirtinta + ši komandiruotė) ir įspėjimą, kai bus viršyta ar panaudota > 80 %.
 
+## Terminai ir priminimai
+
+- Išlaidų ataskaitą reikia pateikti per N kalendorinių dienų po grįžimo (numatyta 10; admin keičia Padaliniuose ir nustatymuose). Komandiruotės ekrane rodomas terminas, likusios dienos arba vėlavimas.
+- Kasdien 05:00 UTC `pg_cron` užduotis `dkivs-daily-reminders` kviečia `send_due_reminders()`, kuri įrašo pranešimus: darbuotojui — likus 2 d. ir praleidus terminą; tvirtinantiems — kai laukiantis prašymas prasideda per 2 d. Kiekvienas priminimas siunčiamas vieną kartą (`reminder_log`), grąžinus ataskaitą — iš naujo.
+
 ## Testinės paskyros (supabase/seed.sql)
 
 Laikinas slaptažodis visiems: `Laikinas123`. Prisijungus pirmą kartą programėlė paprašys jį pakeisti.

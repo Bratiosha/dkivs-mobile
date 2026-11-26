@@ -8,6 +8,7 @@ import { Alert } from "@/components/ui";
 import { TripHistory } from "@/features/audit";
 import { useSession } from "@/features/auth";
 import { TripBudgetCard } from "@/features/budgets";
+import { ReportDeadlineBanner } from "@/features/deadlines";
 import { TRIP_REVIEWER_ROLES } from "@/constants/roles";
 import {
   TripActions,
@@ -50,6 +51,10 @@ export default function TripScreen() {
             trip.status !== "cancelled" && <TripBudgetCard trip={trip} />}
           <TripActions trip={trip} onChanged={reload} />
           {/* Išlaidas galima pildyti tik patvirtintai komandiruotei */}
+          <ReportDeadlineBanner
+            trip={trip}
+            own={trip.employee.id === user.id}
+          />
           {trip.status === "approved" && (
             <TripExpenses trip={trip} onChanged={reload} />
           )}

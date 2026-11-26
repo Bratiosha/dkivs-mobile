@@ -36,7 +36,7 @@ export default function ProfileScreen() {
       )}
       {session.user.role === "admin" && (
         <Button
-          title="Padaliniai"
+          title="Padaliniai ir nustatymai"
           variant="secondary"
           onPress={() => router.push("/departments")}
         />
