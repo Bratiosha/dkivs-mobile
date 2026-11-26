@@ -15,7 +15,7 @@ export interface NewExpenseInput {
   /** YYYY-MM-DD */
   spentOn: string;
   description: string;
-  /** Nuotrauka iš kameros ar galerijos (expo-image-picker) */
+  /** Nuotrauka (expo-image-picker) arba PDF (expo-document-picker) */
   receipt: { uri: string; mimeType?: string | null } | null;
 }
 
@@ -31,9 +31,12 @@ interface ExpenseRow {
 }
 
 const extensionFor = (mimeType: string) =>
-  ({ "image/png": "png", "image/webp": "webp", "image/heic": "heic" })[
-    mimeType
-  ] ?? "jpg";
+  ({
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/heic": "heic",
+    "application/pdf": "pdf",
+  })[mimeType] ?? "jpg";
 
 /** Įkelia kvitą į <organization_id>/<trip_id>/<atsitiktinis>.<ext> */
 async function uploadReceipt(

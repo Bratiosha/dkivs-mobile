@@ -155,6 +155,16 @@ function describeExpense(e: AuditEntry): Omit<AuditEvent, "entry" | "version"> {
   return { title: "Pakeitė išlaidą", changes: details };
 }
 
+function describeAttachment(
+  e: AuditEntry,
+): Omit<AuditEvent, "entry" | "version"> {
+  const d = (e.newData ?? e.oldData ?? {}) as Data;
+  return {
+    title: e.action === "delete" ? "Ištrynė priedą" : "Pridėjo priedą",
+    changes: [text(d.file_name)],
+  };
+}
+
 function describeDepartment(
   e: AuditEntry,
 ): Omit<AuditEvent, "entry" | "version"> {
@@ -208,9 +218,11 @@ export function describeEntries(entries: AuditEntry[]): AuditEvent[] {
         ? describeTrip(entry)
         : entry.entityType === "trip_expense"
           ? describeExpense(entry)
-          : entry.entityType === "department"
-            ? describeDepartment(entry)
-            : describeEmployee(entry);
+          : entry.entityType === "trip_attachment"
+            ? describeAttachment(entry)
+            : entry.entityType === "department"
+              ? describeDepartment(entry)
+              : describeEmployee(entry);
 
     let version: number | null = null;
     if (entry.entityType === "trip_request") {

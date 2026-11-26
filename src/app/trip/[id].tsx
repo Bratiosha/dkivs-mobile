@@ -5,6 +5,7 @@ import { Text } from "@/components/ui/Text";
 
 import { Screen } from "@/components/layout/Screen";
 import { Alert } from "@/components/ui";
+import { TripAttachments } from "@/features/attachments";
 import { TripHistory } from "@/features/audit";
 import { useSession } from "@/features/auth";
 import { TripBudgetCard } from "@/features/budgets";
@@ -58,6 +59,7 @@ export default function TripScreen() {
           {trip.status === "approved" && (
             <TripExpenses trip={trip} onChanged={reload} />
           )}
+          <TripAttachments trip={trip} />
           <TripHistory trip={trip} />
         </>
       ) : (

@@ -21,6 +21,8 @@ export type AppErrorCode =
   | "INVALID_STATE"
   | "UPLOAD_FAILED"
   | "DEPARTMENT_EXISTS"
+  | "FILE_TOO_LARGE"
+  | "FILE_TYPE_NOT_ALLOWED"
   | "DEPARTMENT_NOT_EMPTY"
   | "UNKNOWN";
 
@@ -53,6 +55,9 @@ const messages: Record<AppErrorCode, string> = {
   UPLOAD_FAILED:
     "Nepavyko įkelti kvito nuotraukos. Patikrinkite ryšį ir bandykite dar kartą.",
   DEPARTMENT_EXISTS: "Padalinys tokiu pavadinimu jau yra.",
+  FILE_TOO_LARGE: "Failas per didelis — daugiausia 20 MB.",
+  FILE_TYPE_NOT_ALLOWED:
+    "Toks failo tipas nepriimamas. Galima: PDF, nuotraukos, Word, Excel, tekstas.",
   DEPARTMENT_NOT_EMPTY:
     "Padalinio pašalinti negalima — jame yra darbuotojų arba komandiruočių. Pirmiausia perkelkite darbuotojus.",
   UNKNOWN: "Įvyko nenumatyta klaida. Bandykite dar kartą.",

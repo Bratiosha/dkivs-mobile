@@ -9,6 +9,7 @@ import { getFullName } from "@/utils/user";
 
 import { formatDateTime, formatMoney } from "../format";
 import type { PerDiem } from "../perDiem";
+import { isPdf } from "@/utils/files";
 import { balanceLabel, calculateSettlement } from "../settlement";
 
 const escape = (value: string) =>
@@ -59,7 +60,7 @@ export function buildReportHtml({
           <td>${escape(e.spentOn)}</td>
           <td>${escape(EXPENSE_CATEGORY_LABELS[e.category])}</td>
           <td>${escape(e.description)}</td>
-          <td>${annexNo.has(e.id) ? `Priedas Nr. ${annexNo.get(e.id)}` : e.receiptPath ? "Nepavyko įkelti" : "Nėra"}</td>
+          <td>${annexNo.has(e.id) ? `Priedas Nr. ${annexNo.get(e.id)}` : e.receiptPath ? (isPdf(e.receiptPath) ? "PDF (pridedamas atskirai)" : "Nepavyko įkelti") : "Nėra"}</td>
           <td class="money">${formatMoney(e.amount)}</td>
         </tr>`,
     )

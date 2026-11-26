@@ -140,6 +140,11 @@ Padalinių ekrane admin nustato kiekvieno padalinio **metinį biudžetą** ir į
 - Išlaidų ataskaitą reikia pateikti per N kalendorinių dienų po grįžimo (numatyta 10; admin keičia Padaliniuose ir nustatymuose). Komandiruotės ekrane rodomas terminas, likusios dienos arba vėlavimas.
 - Kasdien 05:00 UTC `pg_cron` užduotis `dkivs-daily-reminders` kviečia `send_due_reminders()`, kuri įrašo pranešimus: darbuotojui — likus 2 d. ir praleidus terminą; tvirtinantiems — kai laukiantis prašymas prasideda per 2 d. Kiekvienas priminimas siunčiamas vieną kartą (`reminder_log`), grąžinus ataskaitą — iš naujo.
 
+## Priedai ir PDF kvitai
+
+- Kvitas gali būti nuotrauka arba **PDF** (el. sąskaita, bilietas). PDF kvitas atidaromas naršyklėje; avansinėje apyskaitoje pažymimas „PDF (pridedamas atskirai)“.
+- Komandiruotė → **Priedai**: kvietimas, darbotvarkė, bilietai, sutartys (PDF, nuotraukos, Word, Excel, tekstas, iki 20 MB). Įkelti gali visi, kas mato komandiruotę, ištrinti — tik įkėlęs. Bucket `attachments`, lentelė `trip_attachments`, veiksmai — žurnale.
+
 ## Testinės paskyros (supabase/seed.sql)
 
 Laikinas slaptažodis visiems: `Laikinas123`. Prisijungus pirmą kartą programėlė paprašys jį pakeisti.

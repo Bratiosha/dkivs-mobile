@@ -2,6 +2,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Image, Modal, Pressable, View } from "react-native";
+
+import { openFile } from "@/lib/openFile";
+import { isPdf } from "@/utils/files";
 import { Text } from "@/components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -76,7 +79,21 @@ function ExpenseRow({
   return (
     <View className="gap-2 border-b border-surface-border pb-3">
       <View className="flex-row items-start gap-3">
-        {expense.receiptUrl ? (
+        {expense.receiptUrl &&
+        expense.receiptPath &&
+        isPdf(expense.receiptPath) ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Atidaryti PDF kvitą"
+            onPress={() => openFile(expense.receiptUrl!).catch(() => undefined)}
+            className="h-16 w-16 items-center justify-center rounded-xl bg-danger-50"
+          >
+            <Ionicons name="document-text-outline" size={24} color="#C8371E" />
+            <Text className="font-mono text-[10px] font-bold text-danger-600">
+              PDF
+            </Text>
+          </Pressable>
+        ) : expense.receiptUrl ? (
           <Pressable
             accessibilityRole="imagebutton"
             accessibilityLabel="Atidaryti kvitą"

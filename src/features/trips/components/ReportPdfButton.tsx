@@ -9,6 +9,7 @@ import { imageToDataUri, sharePdf } from "@/lib/pdf";
 import type { TripExpense, TripRequest } from "@/types/domain";
 
 import type { PerDiem } from "../perDiem";
+import { isPdf } from "@/utils/files";
 import { buildReportHtml } from "../report/buildReportHtml";
 
 const MIME_BY_EXTENSION: Record<string, string> = {
@@ -48,6 +49,8 @@ export function ReportPdfButton({
       await Promise.all(
         expenses.map(async (e) => {
           if (!e.receiptUrl || !e.receiptPath) return;
+          // PDF kvito į HTML neįterpsi — jis pridedamas atskirai
+          if (isPdf(e.receiptPath)) return;
           try {
             receipts.set(
               e.id,
