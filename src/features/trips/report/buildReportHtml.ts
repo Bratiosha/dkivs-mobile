@@ -59,7 +59,7 @@ export function buildReportHtml({
           <td class="num">${i + 1}</td>
           <td>${escape(e.spentOn)}</td>
           <td>${escape(EXPENSE_CATEGORY_LABELS[e.category])}</td>
-          <td>${escape(e.description)}</td>
+          <td>${escape(e.description)}${e.currency !== "EUR" && e.amountOriginal !== null ? `<br /><small>${e.amountOriginal.toFixed(2).replace(".", ",")} ${escape(e.currency)}, kursas 1 EUR = ${String(e.exchangeRate).replace(".", ",")} ${escape(e.currency)}</small>` : ""}</td>
           <td>${annexNo.has(e.id) ? `Priedas Nr. ${annexNo.get(e.id)}` : e.receiptPath ? (isPdf(e.receiptPath) ? "PDF (pridedamas atskirai)" : "Nepavyko įkelti") : "Nėra"}</td>
           <td class="money">${formatMoney(e.amount)}</td>
         </tr>`,

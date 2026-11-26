@@ -58,23 +58,35 @@ export const tripRequestSchema = z
 
 export type TripRequestFormValues = z.infer<typeof tripRequestSchema>;
 
-export const expenseSchema = z.object({
-  category: z.enum(["transport", "fuel", "accommodation", "meals", "other"], {
-    error: "Pasirinkite kategoriją",
-  }),
-  amount: z
-    .string()
-    .trim()
-    .min(1, { error: "Įveskite sumą" })
-    .refine((v) => /^\d+([.,]\d{1,2})?$/.test(v) && parseMoney(v)! > 0, {
-      error: "Įveskite sumą, pvz. 25 arba 25,90",
+export const expenseSchema = z
+  .object({
+    category: z.enum(["transport", "fuel", "accommodation", "meals", "other"], {
+      error: "Pasirinkite kategoriją",
     }),
-  spentOn: isoDate,
-  // Buhalteriui turi būti aišku, už ką mokėta
-  description: z
-    .string()
-    .trim()
-    .min(3, { error: "Parašykite, už ką mokėjote" }),
-});
+    amount: z
+      .string()
+      .trim()
+      .min(1, { error: "Įveskite sumą" })
+      .refine((v) => /^\d+([.,]\d{1,2})?$/.test(v) && parseMoney(v)! > 0, {
+        error: "Įveskite sumą, pvz. 25 arba 25,90",
+      }),
+    spentOn: isoDate,
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    /** 1 EUR = rate valiutos; eurams nenaudojamas */
+    rate: z.string().trim(),
+    // Buhalteriui turi būti aišku, už ką mokėta
+    description: z
+      .string()
+      .trim()
+      .min(3, { error: "Parašykite, už ką mokėjote" }),
+  })
+  .refine(
+    (v) => {
+      if (v.currency === "EUR") return true;
+      const rate = Number(v.rate.replace(",", "."));
+      return Number.isFinite(rate) && rate > 0;
+    },
+    { error: "Įveskite kursą: kiek valiutos už 1 €", path: ["rate"] },
+  );
 
 export type ExpenseFormValues = z.infer<typeof expenseSchema>;

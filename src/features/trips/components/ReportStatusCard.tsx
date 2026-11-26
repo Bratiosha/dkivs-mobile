@@ -21,10 +21,13 @@ type Action = "submit" | "verify" | "return" | "pay";
 export function ReportStatusCard({
   trip,
   expenseCount,
+  flaggedCount = 0,
   onChanged,
 }: {
   trip: TripRequest;
   expenseCount: number;
+  /** Buhalterio pažymėti įrašai — grąžinant komentaras nebūtinas */
+  flaggedCount?: number;
   onChanged: () => void;
 }) {
   const { user } = useSession();
@@ -151,7 +154,11 @@ export function ReportStatusCard({
         <View className="gap-3">
           <TextField
             label="Komentaras"
-            placeholder="Privalomas grąžinant, pvz. trūksta taksi kvito"
+            placeholder={
+              flaggedCount > 0
+                ? `Pažymėta įrašų: ${flaggedCount}. Bendras komentaras nebūtinas`
+                : "Privalomas grąžinant, pvz. trūksta taksi kvito"
+            }
             value={comment}
             onChangeText={setComment}
             multiline
@@ -172,8 +179,10 @@ export function ReportStatusCard({
             loading={busy === "return"}
             disabled={busy !== null}
             onPress={() => {
-              if (!comment.trim()) {
-                setError("Grąžinant būtina nurodyti, ką pataisyti.");
+              if (!comment.trim() && flaggedCount === 0) {
+                setError(
+                  "Grąžinant nurodykite, ką pataisyti: komentarą arba pažymėkite įrašus.",
+                );
                 return;
               }
               run("return", () =>

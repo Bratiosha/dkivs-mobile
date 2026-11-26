@@ -141,8 +141,16 @@ export interface TripExpense {
   tripId: string;
   employeeId: string;
   category: ExpenseCategory;
-  /** Eurais */
+  /** Eurais (užsienio valiutai — perskaičiuota pagal kursą) */
   amount: number;
+  /** ISO kodas, pvz. EUR, USD (F-07) */
+  currency: string;
+  /** Suma originalia valiuta; null — eurais */
+  amountOriginal: number | null;
+  /** 1 EUR = exchangeRate valiutos; null — eurais */
+  exchangeRate: number | null;
+  /** Buhalterio pastaba šiam įrašui; null — nepažymėta */
+  reviewComment: string | null;
   /** YYYY-MM-DD */
   spentOn: string;
   description: string;

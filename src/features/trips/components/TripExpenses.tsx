@@ -8,7 +8,7 @@ import { isPdf } from "@/utils/files";
 import { Text } from "@/components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Alert, Button, Card } from "@/components/ui";
+import { Alert, Button, Card, TextField } from "@/components/ui";
 import { EXPENSE_CATEGORY_LABELS } from "@/constants/trips";
 import { useSession } from "@/features/auth";
 import { getErrorMessage } from "@/lib/errors";
@@ -63,16 +63,95 @@ function ReceiptViewer({
   );
 }
 
+/** Buhalterio žyma įrašui: komentaras, ką taisyti (F-07). */
+function FlagEditor({
+  expense,
+  onFlag,
+}: {
+  expense: TripExpense;
+  onFlag: (comment: string | null) => Promise<void>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState(expense.reviewComment ?? "");
+  const [busy, setBusy] = useState(false);
+
+  const save = async (comment: string | null) => {
+    setBusy(true);
+    await onFlag(comment);
+    setBusy(false);
+    setOpen(false);
+  };
+
+  if (!open)
+    return (
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setOpen(true)}
+        className="flex-row items-center gap-1 self-start py-1"
+      >
+        <Ionicons
+          name={expense.reviewComment ? "create-outline" : "flag-outline"}
+          size={15}
+          color="#7A4E00"
+        />
+        <Text className="text-[13px] font-medium text-signal-700">
+          {expense.reviewComment ? "Keisti pastabą" : "Pažymėti taisyti"}
+        </Text>
+      </Pressable>
+    );
+
+  return (
+    <View className="gap-2">
+      <TextField
+        label="Ką pataisyti šiame įraše"
+        placeholder="pvz. Kvitas neįskaitomas"
+        value={text}
+        onChangeText={setText}
+        maxLength={500}
+        autoFocus
+      />
+      <View className="flex-row gap-2">
+        {expense.reviewComment && (
+          <Button
+            title="Nuimti"
+            variant="ghost"
+            className="h-11 flex-1"
+            loading={busy}
+            onPress={() => save(null)}
+          />
+        )}
+        <Button
+          title="Atšaukti"
+          variant="ghost"
+          className="h-11 flex-1"
+          onPress={() => setOpen(false)}
+        />
+        <Button
+          title="Pažymėti"
+          className="h-11 flex-1"
+          loading={busy}
+          disabled={text.trim().length < 3}
+          onPress={() => save(text)}
+        />
+      </View>
+    </View>
+  );
+}
+
 function ExpenseRow({
   expense,
   canDelete,
+  canFlag,
   onOpenReceipt,
   onDelete,
+  onFlag,
 }: {
   expense: TripExpense;
   canDelete: boolean;
+  canFlag: boolean;
   onOpenReceipt: (url: string) => void;
   onDelete: () => void;
+  onFlag: (comment: string | null) => Promise<void>;
 }) {
   const [confirming, setConfirming] = useState(false);
 
@@ -129,6 +208,14 @@ function ExpenseRow({
           <Text className="font-mono text-base font-bold text-ink">
             {formatMoney(expense.amount)}
           </Text>
+          {expense.currency !== "EUR" && expense.amountOriginal !== null && (
+            <Text className="font-mono text-xs text-ink-muted">
+              {expense.amountOriginal.toFixed(2).replace(".", ",")}{" "}
+              {expense.currency} · 1 € ={" "}
+              {String(expense.exchangeRate).replace(".", ",")}{" "}
+              {expense.currency}
+            </Text>
+          )}
           <Text className="text-sm text-ink">
             {EXPENSE_CATEGORY_LABELS[expense.category]}
           </Text>
@@ -152,6 +239,13 @@ function ExpenseRow({
           </Pressable>
         )}
       </View>
+      {expense.reviewComment && (
+        <Alert
+          tone="warning"
+          message={`Buhalteris: ${expense.reviewComment}`}
+        />
+      )}
+      {canFlag && <FlagEditor expense={expense} onFlag={onFlag} />}
       {confirming && (
         <View className="flex-row gap-2">
           <Button
@@ -257,6 +351,15 @@ export function TripExpenses({
     }
   };
 
+  const flag = async (expense: TripExpense, comment: string | null) => {
+    try {
+      await expensesApi.flag(expense.id, comment);
+      await load();
+    } catch (e) {
+      setError(getErrorMessage(e));
+    }
+  };
+
   const total = (expenses ?? []).reduce((sum, e) => sum + e.amount, 0);
   const rates = usePerDiemRates();
   const perDiem = calculatePerDiem(trip, rates);
@@ -352,8 +455,10 @@ export function TripExpenses({
             key={expense.id}
             expense={expense}
             canDelete={canEdit}
+            canFlag={isReviewer && trip.reportStatus === "submitted"}
             onOpenReceipt={setReceiptUrl}
             onDelete={() => remove(expense)}
+            onFlag={(comment) => flag(expense, comment)}
           />
         ))}
 
@@ -381,6 +486,7 @@ export function TripExpenses({
         <ReportStatusCard
           trip={trip}
           expenseCount={expenses.length}
+          flaggedCount={expenses.filter((e) => e.reviewComment).length}
           onChanged={onChanged}
         />
       )}

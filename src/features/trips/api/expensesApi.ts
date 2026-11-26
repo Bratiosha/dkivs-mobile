@@ -11,7 +11,10 @@ export interface NewExpenseInput {
   tripId: string;
   organizationId: string;
   category: ExpenseCategory;
+  /** Eurais */
   amount: number;
+  /** Užsienio valiuta (F-07); null — eurais */
+  foreign: { currency: string; amount: number; rate: number } | null;
   /** YYYY-MM-DD */
   spentOn: string;
   description: string;
@@ -28,6 +31,10 @@ interface ExpenseRow {
   spent_on: string;
   description: string;
   receipt_path: string | null;
+  currency: string;
+  amount_original: number | string | null;
+  exchange_rate: number | string | null;
+  review_comment: string | null;
 }
 
 const extensionFor = (mimeType: string) =>
@@ -65,7 +72,7 @@ export const expensesApi = {
     const { data, error } = await supabase
       .from("trip_expenses")
       .select(
-        "id, trip_id, employee_id, category, amount, spent_on, description, receipt_path",
+        "id, trip_id, employee_id, category, amount, spent_on, description, receipt_path, currency, amount_original, exchange_rate, review_comment",
       )
       .eq("trip_id", tripId)
       .order("spent_on")
@@ -90,6 +97,11 @@ export const expensesApi = {
       employeeId: r.employee_id,
       category: r.category,
       amount: Number(r.amount),
+      currency: r.currency,
+      amountOriginal:
+        r.amount_original === null ? null : Number(r.amount_original),
+      exchangeRate: r.exchange_rate === null ? null : Number(r.exchange_rate),
+      reviewComment: r.review_comment,
       spentOn: r.spent_on,
       description: r.description,
       receiptPath: r.receipt_path,
@@ -119,6 +131,9 @@ export const expensesApi = {
       trip_id: input.tripId,
       category: input.category,
       amount: input.amount,
+      currency: input.foreign?.currency ?? "EUR",
+      amount_original: input.foreign?.amount ?? null,
+      exchange_rate: input.foreign?.rate ?? null,
       spent_on: input.spentOn,
       description: input.description,
       receipt_path: receiptPath,
@@ -129,6 +144,15 @@ export const expensesApi = {
         await supabase.storage.from(BUCKET).remove([receiptPath]);
       throw toAppError(error);
     }
+  },
+
+  /** Buhalteris pažymi įrašą taisyti (comment null — nuima žymą). */
+  async flag(id: string, comment: string | null): Promise<void> {
+    const { error } = await supabase.rpc("flag_trip_expense", {
+      p_id: id,
+      p_comment: comment,
+    });
+    if (error) throw toAppError(error);
   },
 
   async remove(expense: TripExpense): Promise<void> {

@@ -1,0 +1,36 @@
+/**
+ * Valiutos, kurių kursus skelbia ECB (ir tuos pačius — Lietuvos bankas).
+ * Pirmos — dažniausios komandiruotėse.
+ */
+export const CURRENCIES: { code: string; name: string }[] = [
+  { code: "EUR", name: "Euras" },
+  { code: "USD", name: "JAV doleris" },
+  { code: "GBP", name: "Svaras sterlingų" },
+  { code: "PLN", name: "Lenkijos zlotas" },
+  { code: "SEK", name: "Švedijos krona" },
+  { code: "NOK", name: "Norvegijos krona" },
+  { code: "DKK", name: "Danijos krona" },
+  { code: "CHF", name: "Šveicarijos frankas" },
+  { code: "CZK", name: "Čekijos krona" },
+  { code: "HUF", name: "Vengrijos forintas" },
+  { code: "RON", name: "Rumunijos lėja" },
+  { code: "ISK", name: "Islandijos krona" },
+  { code: "TRY", name: "Turkijos lira" },
+  { code: "JPY", name: "Japonijos jena" },
+  { code: "CNY", name: "Kinijos juanis" },
+  { code: "KRW", name: "Pietų Korėjos vonas" },
+  { code: "INR", name: "Indijos rupija" },
+  { code: "CAD", name: "Kanados doleris" },
+  { code: "AUD", name: "Australijos doleris" },
+  { code: "NZD", name: "Naujosios Zelandijos doleris" },
+  { code: "SGD", name: "Singapūro doleris" },
+  { code: "HKD", name: "Honkongo doleris" },
+  { code: "ILS", name: "Izraelio šekelis" },
+  { code: "MXN", name: "Meksikos pesas" },
+  { code: "BRL", name: "Brazilijos realas" },
+  { code: "ZAR", name: "PAR randas" },
+  { code: "THB", name: "Tailando batas" },
+  { code: "MYR", name: "Malaizijos ringitas" },
+  { code: "IDR", name: "Indonezijos rupija" },
+  { code: "PHP", name: "Filipinų pesas" },
+];

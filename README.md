@@ -145,6 +145,11 @@ Padalinių ekrane admin nustato kiekvieno padalinio **metinį biudžetą** ir į
 - Kvitas gali būti nuotrauka arba **PDF** (el. sąskaita, bilietas). PDF kvitas atidaromas naršyklėje; avansinėje apyskaitoje pažymimas „PDF (pridedamas atskirai)“.
 - Komandiruotė → **Priedai**: kvietimas, darbotvarkė, bilietai, sutartys (PDF, nuotraukos, Word, Excel, tekstas, iki 20 MB). Įkelti gali visi, kas mato komandiruotę, ištrinti — tik įkėlęs. Bucket `attachments`, lentelė `trip_attachments`, veiksmai — žurnale.
 
+## Valiutos ir grąžinimas pagal įrašą
+
+- Išlaidą galima įvesti užsienio valiuta: programėlė parenka **ECB kursą** išlaidos dienai (nemokamas Frankfurter API; Lietuvos bankas šioms valiutoms skelbia tuos pačius kursus), jį galima pataisyti ranka. Saugoma originali suma, valiuta ir kursas, o visos sumos skaičiuojamos eurais.
+- Buhalteris prie konkrečios išlaidos gali **pažymėti, ką taisyti**. Grąžinant ataskaitą su pažymėtais įrašais bendras komentaras nebūtinas; darbuotojas mato pastabą prie įrašo. Patikrinus žymos nuimamos.
+
 ## Testinės paskyros (supabase/seed.sql)
 
 Laikinas slaptažodis visiems: `Laikinas123`. Prisijungus pirmą kartą programėlė paprašys jį pakeisti.
