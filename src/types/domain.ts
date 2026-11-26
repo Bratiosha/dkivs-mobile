@@ -34,7 +34,9 @@ export interface User {
   mustChangePassword: boolean;
 }
 
-export type TripStatus = "pending" | "approved" | "rejected" | "cancelled";
+/** returned — vadovas grąžino darbuotojui tikslinti */
+export type TripStatus =
+  "pending" | "returned" | "approved" | "rejected" | "cancelled";
 
 export type TransportType =
   "own_car" | "company_car" | "plane" | "public_transport" | "other";

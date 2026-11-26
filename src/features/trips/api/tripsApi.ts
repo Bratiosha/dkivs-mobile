@@ -165,7 +165,7 @@ export const tripsApi = {
         .order("report_submitted_at");
     } else {
       query = query
-        .in("status", ["approved", "rejected"])
+        .in("status", ["approved", "rejected", "returned"])
         .order("decided_at", { ascending: false })
         .limit(50);
     }
@@ -247,6 +247,46 @@ export const tripsApi = {
     });
     if (error) throw toAppError(error);
     notifyTripEvent("report_reviewed", id);
+  },
+
+  /** Vadovas / admin grąžina prašymą darbuotojui tikslinti (F-02). */
+  async returnForChanges(id: string, comment: string): Promise<void> {
+    const { error } = await supabase.rpc("return_trip_request", {
+      p_id: id,
+      p_comment: comment,
+    });
+    if (error) throw toAppError(error);
+    notifyTripEvent("trip_decided", id);
+  },
+
+  /**
+   * Darbuotojas pataiso laukiantį ar grąžintą prašymą ir pateikia iš naujo —
+   * jis vėl laukia vadovo sprendimo.
+   */
+  async resubmit(id: string, input: CreateTripInput): Promise<void> {
+    const { error } = await supabase.rpc("resubmit_trip_request", {
+      p_id: id,
+      p_data: {
+        destination: input.destination,
+        country: input.country,
+        purpose: input.purpose,
+        description: input.description,
+        host_organization: input.hostOrganization,
+        expected_results: input.expectedResults,
+        start_date: input.startDate,
+        end_date: input.endDate,
+        transport: input.transport,
+        accommodation_needed: input.accommodationNeeded,
+        advance_needed: input.advanceNeeded,
+        substitute: input.substitute,
+        cost_transport: input.costTransport,
+        cost_accommodation: input.costAccommodation,
+        cost_other: input.costOther,
+        notes: input.notes,
+      },
+    });
+    if (error) throw toAppError(error);
+    notifyTripEvent("trip_submitted", id);
   },
 
   /** Buhalteris / admin įrašo išmokėtą avansą (0 — pašalina įrašą). */

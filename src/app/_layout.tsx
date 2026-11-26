@@ -100,6 +100,10 @@ function AppNavigator({
         />
         <Stack.Screen name="new-trip" options={{ presentation: "modal" }} />
         <Stack.Screen name="trip/[id]" />
+        <Stack.Screen
+          name="edit-trip/[id]"
+          options={{ presentation: "modal" }}
+        />
         <Stack.Screen name="employees" />
         <Stack.Screen name="employees/[id]" />
         <Stack.Screen name="reports" />

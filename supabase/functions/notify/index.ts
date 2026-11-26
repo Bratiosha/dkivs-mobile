@@ -50,7 +50,7 @@ interface Trip {
   organization_id: string;
   department_id: string;
   destination: string;
-  status: "pending" | "approved" | "rejected" | "cancelled";
+  status: "pending" | "returned" | "approved" | "rejected" | "cancelled";
   decided_by: string | null;
   report_status: "open" | "submitted" | "returned" | "verified" | "paid";
   report_reviewed_by: string | null;
@@ -134,18 +134,24 @@ Deno.serve(async (req) => {
       body: `${employeeName} prašo komandiruotės: ${trip.destination}`,
     };
   } else if (event === "trip_decided") {
-    if (trip.decided_by !== caller.id || !["approved", "rejected"].includes(trip.status))
+    const decided = {
+      approved: [
+        "Komandiruotė patvirtinta",
+        "galite pildyti išlaidas ir kvitus.",
+      ],
+      returned: [
+        "Prašymas grąžintas tikslinti",
+        "pataisykite pagal vadovo komentarą ir pateikite iš naujo.",
+      ],
+      rejected: ["Komandiruotė atmesta", "peržiūrėkite vadovo komentarą."],
+    } as const;
+    const status = trip.status as keyof typeof decided;
+    if (trip.decided_by !== caller.id || !(status in decided))
       return fail("FORBIDDEN", 403);
     message = {
       recipients: [trip.employee_id],
-      title:
-        trip.status === "approved"
-          ? "Komandiruotė patvirtinta"
-          : "Komandiruotė atmesta",
-      body:
-        trip.status === "approved"
-          ? `${trip.destination} — galite pildyti išlaidas ir kvitus.`
-          : `${trip.destination} — peržiūrėkite vadovo komentarą.`,
+      title: decided[status][0],
+      body: `${trip.destination} — ${decided[status][1]}`,
     };
   } else if (event === "report_submitted") {
     if (trip.employee_id !== caller.id || trip.report_status !== "submitted")

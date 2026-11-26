@@ -40,7 +40,9 @@ export default function DashboardScreen() {
   const upcoming = trips
     .filter(
       (t) =>
-        (t.status === "approved" || t.status === "pending") &&
+        (t.status === "approved" ||
+          t.status === "pending" ||
+          t.status === "returned") &&
         t.endDate >= today,
     )
     .sort((a, b) => a.startDate.localeCompare(b.startDate))

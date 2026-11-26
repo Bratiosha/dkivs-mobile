@@ -23,6 +23,8 @@ export const formatDateTime = (iso: string) => {
 
 export const STATUS_TONES: Record<TripStatus, BadgeTone> = {
   pending: "signal",
+  // Laukia darbuotojo veiksmų
+  returned: "brand",
   approved: "success",
   rejected: "danger",
   cancelled: "neutral",

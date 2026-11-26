@@ -69,7 +69,13 @@ export function TripDetails({ trip }: { trip: TripRequest }) {
       {trip.status !== "pending" && trip.status !== "cancelled" && (
         <SectionCard title="Sprendimas">
           <Field
-            label={trip.status === "approved" ? "Patvirtino" : "Atmetė"}
+            label={
+              trip.status === "approved"
+                ? "Patvirtino"
+                : trip.status === "returned"
+                  ? "Grąžino tikslinti"
+                  : "Atmetė"
+            }
             value={trip.decidedBy ? getFullName(trip.decidedBy) : ""}
           />
           <Field

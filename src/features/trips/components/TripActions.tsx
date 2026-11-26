@@ -1,17 +1,21 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { Text } from "@/components/ui/Text";
 
 import { Alert, Button, Card, TextField } from "@/components/ui";
+import { Text } from "@/components/ui/Text";
 import { useSession } from "@/features/auth";
 import { getErrorMessage } from "@/lib/errors";
 import type { TripRequest } from "@/types/domain";
 
 import { tripsApi } from "../api/tripsApi";
 
+type Action = "approve" | "return" | "reject" | "cancel";
+
 /**
- * Veiksmai su prašymu: vadovas / admin tvirtina arba atmeta, darbuotojas
- * gali atšaukti savo laukiantį prašymą. Teises galutinai tikrina DB.
+ * Veiksmai su prašymu: vadovas / admin tvirtina, grąžina tikslinti arba
+ * atmeta; darbuotojas redaguoja, pataiso grąžintą ar atšaukia savo
+ * prašymą. Teises galutinai tikrina DB.
  */
 export function TripActions({
   trip,
@@ -20,26 +24,23 @@ export function TripActions({
   trip: TripRequest;
   onChanged: () => void;
 }) {
+  const router = useRouter();
   const { user, department } = useSession();
   const [comment, setComment] = useState("");
   const [confirmCancel, setConfirmCancel] = useState(false);
-  const [busy, setBusy] = useState<"approve" | "reject" | "cancel" | null>(
-    null,
-  );
+  const [busy, setBusy] = useState<Action | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  if (trip.status !== "pending") return null;
+  if (trip.status !== "pending" && trip.status !== "returned") return null;
 
   const isOwn = trip.employee.id === user.id;
   const canDecide =
+    trip.status === "pending" &&
     !isOwn &&
     ((user.role === "manager" && department.id === trip.departmentId) ||
       user.role === "admin");
 
-  const run = async (
-    action: "approve" | "reject" | "cancel",
-    fn: () => Promise<void>,
-  ) => {
+  const run = async (action: Action, fn: () => Promise<void>) => {
     setError(null);
     setBusy(action);
     try {
@@ -52,6 +53,22 @@ export function TripActions({
     }
   };
 
+  /** Grąžinant ir atmetant komentaras privalomas */
+  const withComment = (action: Action, fn: () => Promise<void>) => {
+    if (!comment.trim()) {
+      setError(
+        action === "return"
+          ? "Grąžinant parašykite, ką darbuotojas turi pataisyti."
+          : "Atmetant prašymą būtina nurodyti priežastį.",
+      );
+      return;
+    }
+    run(action, fn);
+  };
+
+  const edit = () =>
+    router.push({ pathname: "/edit-trip/[id]", params: { id: trip.id } });
+
   if (canDecide) {
     return (
       <Card className="gap-4">
@@ -61,7 +78,7 @@ export function TripActions({
         {error && <Alert message={error} />}
         <TextField
           label="Komentaras"
-          placeholder="Privalomas atmetant, pvz. kodėl atmetate ar ką pakeisti"
+          placeholder="Privalomas grąžinant ar atmetant, pvz. ką pataisyti"
           value={comment}
           onChangeText={setComment}
           multiline
@@ -75,17 +92,26 @@ export function TripActions({
           }
         />
         <Button
+          title="Grąžinti tikslinti"
+          variant="secondary"
+          loading={busy === "return"}
+          disabled={busy !== null}
+          onPress={() =>
+            withComment("return", () =>
+              tripsApi.returnForChanges(trip.id, comment),
+            )
+          }
+        />
+        <Button
           title="Atmesti"
           variant="danger"
           loading={busy === "reject"}
           disabled={busy !== null}
-          onPress={() => {
-            if (!comment.trim()) {
-              setError("Atmetant prašymą būtina nurodyti priežastį.");
-              return;
-            }
-            run("reject", () => tripsApi.decide(trip.id, false, comment));
-          }}
+          onPress={() =>
+            withComment("reject", () =>
+              tripsApi.decide(trip.id, false, comment),
+            )
+          }
         />
       </Card>
     );
@@ -94,11 +120,29 @@ export function TripActions({
   if (isOwn) {
     return (
       <View className="gap-3">
-        <Alert
-          tone="info"
-          message="Prašymas laukia sprendimo. Jį tvirtina jūsų padalinio vadovas arba administratorius — savo prašymo tvirtinti negalima."
-        />
+        {trip.status === "returned" ? (
+          <Alert
+            message={`Vadovas grąžino prašymą tikslinti: „${trip.decisionComment ?? ""}“. Pataisykite ir pateikite iš naujo.`}
+          />
+        ) : (
+          <Alert
+            tone="info"
+            message="Prašymas laukia sprendimo. Jį tvirtina jūsų padalinio vadovas arba administratorius — savo prašymo tvirtinti negalima. Kol sprendimo nėra, prašymą galite redaguoti."
+          />
+        )}
         {error && <Alert message={error} />}
+
+        <Button
+          title={
+            trip.status === "returned"
+              ? "Taisyti ir pateikti iš naujo"
+              : "Redaguoti prašymą"
+          }
+          variant={trip.status === "returned" ? "primary" : "secondary"}
+          disabled={busy !== null}
+          onPress={edit}
+        />
+
         {confirmCancel ? (
           <Card className="gap-3">
             <Text className="text-base text-ink">
@@ -120,7 +164,7 @@ export function TripActions({
         ) : (
           <Button
             title="Atšaukti prašymą"
-            variant="secondary"
+            variant="ghost"
             onPress={() => setConfirmCancel(true)}
           />
         )}
@@ -128,11 +172,15 @@ export function TripActions({
     );
   }
 
-  // Mato, bet tvirtinti negali (pvz. finansai ar kito padalinio vadovas)
+  // Mato, bet veikti negali (pvz. finansai ar kito padalinio vadovas)
   return (
     <Alert
       tone="info"
-      message="Prašymas laukia sprendimo. Tvirtinti gali darbuotojo padalinio vadovas arba administratorius."
+      message={
+        trip.status === "returned"
+          ? "Prašymas grąžintas darbuotojui tikslinti."
+          : "Prašymas laukia sprendimo. Tvirtinti gali darbuotojo padalinio vadovas arba administratorius."
+      }
     />
   );
 }

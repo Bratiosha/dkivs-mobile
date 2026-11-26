@@ -12,7 +12,7 @@ import { FormTextField } from "@/components/form/FormTextField";
 import { Alert, Button } from "@/components/ui";
 import { TRANSPORT_LABELS } from "@/constants/trips";
 import { getErrorMessage } from "@/lib/errors";
-import type { TransportType } from "@/types/domain";
+import type { TransportType, TripRequest } from "@/types/domain";
 import { todayIso } from "@/utils/date";
 
 import { tripsApi } from "../api/tripsApi";
@@ -38,17 +38,13 @@ function Section({ title }: { title: string }) {
   );
 }
 
-/** Komandiruotės prašymo forma (SR-01). */
-export function TripRequestForm({ onSubmitted }: { onSubmitted: () => void }) {
-  const [serverError, setServerError] = useState<string | null>(null);
+const moneyText = (value: number | null) =>
+  value === null ? "" : value.toFixed(2).replace(".", ",");
 
-  const {
-    control,
-    handleSubmit,
-    formState: { isSubmitting },
-  } = useForm<TripRequestFormValues>({
-    resolver: zodResolver(tripRequestSchema),
-    defaultValues: {
+/** Redaguojant — forma užpildoma esamo prašymo duomenimis. */
+function defaultsFor(trip?: TripRequest): TripRequestFormValues {
+  if (!trip) {
+    return {
       destination: "",
       country: "Lietuva",
       purpose: "",
@@ -57,7 +53,7 @@ export function TripRequestForm({ onSubmitted }: { onSubmitted: () => void }) {
       expectedResults: "",
       startDate: "",
       endDate: "",
-      transport: undefined,
+      transport: undefined as unknown as TransportType,
       accommodationNeeded: false,
       advanceNeeded: false,
       substitute: "",
@@ -65,7 +61,48 @@ export function TripRequestForm({ onSubmitted }: { onSubmitted: () => void }) {
       costAccommodation: "",
       costOther: "",
       notes: "",
-    },
+    };
+  }
+  return {
+    destination: trip.destination,
+    country: trip.country,
+    purpose: trip.purpose,
+    description: trip.description,
+    hostOrganization: trip.hostOrganization,
+    expectedResults: trip.expectedResults,
+    startDate: trip.startDate,
+    endDate: trip.endDate,
+    transport: trip.transport,
+    accommodationNeeded: trip.accommodationNeeded,
+    advanceNeeded: trip.advanceNeeded,
+    substitute: trip.substitute,
+    costTransport: moneyText(trip.costTransport),
+    costAccommodation: moneyText(trip.costAccommodation),
+    costOther: moneyText(trip.costOther),
+    notes: trip.notes,
+  };
+}
+
+/**
+ * Komandiruotės prašymo forma (SR-01). Su `trip` — esamo prašymo
+ * taisymas ir pateikimas iš naujo (F-02).
+ */
+export function TripRequestForm({
+  trip,
+  onSubmitted,
+}: {
+  trip?: TripRequest;
+  onSubmitted: () => void;
+}) {
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const {
+    control,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = useForm<TripRequestFormValues>({
+    resolver: zodResolver(tripRequestSchema),
+    defaultValues: defaultsFor(trip),
   });
 
   const today = todayIso();
@@ -107,12 +144,14 @@ export function TripRequestForm({ onSubmitted }: { onSubmitted: () => void }) {
     async ({ costTransport, costAccommodation, costOther, ...values }) => {
       setServerError(null);
       try {
-        await tripsApi.create({
+        const input = {
           ...values,
           costTransport: parseMoney(costTransport),
           costAccommodation: parseMoney(costAccommodation),
           costOther: parseMoney(costOther),
-        });
+        };
+        if (trip) await tripsApi.resubmit(trip.id, input);
+        else await tripsApi.create(input);
         onSubmitted();
       } catch (error) {
         setServerError(getErrorMessage(error));
@@ -271,7 +310,7 @@ export function TripRequestForm({ onSubmitted }: { onSubmitted: () => void }) {
       />
 
       <Button
-        title="Pateikti prašymą"
+        title={trip ? "Pateikti iš naujo" : "Pateikti prašymą"}
         loading={isSubmitting}
         onPress={() => onSubmit()}
         className="mt-4"

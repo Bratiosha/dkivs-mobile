@@ -23,6 +23,7 @@ export const EXPENSE_CATEGORY_LABELS: Record<ExpenseCategory, string> = {
 
 export const TRIP_STATUS_LABELS: Record<TripStatus, string> = {
   pending: "Laukia sprendimo",
+  returned: "Grąžinta tikslinti",
   approved: "Patvirtinta",
   rejected: "Atmesta",
   cancelled: "Atšaukta",
