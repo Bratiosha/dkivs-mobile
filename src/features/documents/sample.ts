@@ -52,4 +52,5 @@ export const SAMPLE_TRIP: TripRequest = {
   advanceAmount: 200,
   advancePaidAt: null,
   createdAt: "2026-11-26T08:00:00Z",
+  archivedAt: null,
 };

@@ -127,6 +127,12 @@ function describeTrip(e: AuditEntry): Omit<AuditEvent, "entry" | "version"> {
       changes.push(`Komentaras: „${text(n.report_comment)}“`);
     if (report === "submitted" && n.per_diem_amount !== null)
       changes.push(`Dienpinigiai užfiksuoti: ${money(n.per_diem_amount)}`);
+  } else if (changed(o, n, "archived_at")) {
+    title = n.archived_at
+      ? e.actorName
+        ? "Archyvavo"
+        : "Archyvuota automatiškai"
+      : "Grąžino iš archyvo";
   } else if (changed(o, n, "advance_amount")) {
     title = n.advance_amount ? "Įrašė avansą" : "Pašalino avanso įrašą";
     changes.push(

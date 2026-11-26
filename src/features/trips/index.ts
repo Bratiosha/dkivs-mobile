@@ -8,6 +8,7 @@ export { TripExpenses } from "./components/TripExpenses";
 export { TripRequestForm } from "./components/TripRequestForm";
 export {
   useApprovalTrips,
+  useArchivedTrips,
   useMyExpenseTotal,
   useMyTrips,
   useTrip,

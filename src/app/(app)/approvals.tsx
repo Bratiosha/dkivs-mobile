@@ -139,6 +139,14 @@ export default function ApprovalsScreen() {
                   Ataskaitos
                 </Text>
               </Pressable>
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel="Archyvas"
+                onPress={() => router.push("/archive")}
+                className="mt-1.5 h-[38px] w-[38px] items-center justify-center rounded-lg border border-brand-600 active:bg-brand-50"
+              >
+                <Ionicons name="archive-outline" size={17} color="#0D2B4E" />
+              </Pressable>
             </View>
             {!canApprove && (
               <Text className="text-sm leading-5 text-ink-muted">

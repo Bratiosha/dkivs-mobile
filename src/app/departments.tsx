@@ -13,6 +13,7 @@ import {
   employeesApi,
   useDepartments,
 } from "@/features/employees";
+import { ArchivePolicyEditor } from "@/features/archive";
 import { TripLimitEditor } from "@/features/budgets";
 import { ReportDeadlineEditor } from "@/features/deadlines";
 import { ApprovalRouteEditor } from "@/features/trips";
@@ -67,6 +68,7 @@ export default function DepartmentsScreen() {
         <TripLimitEditor organizationId={organization.id} />
         <ReportDeadlineEditor organizationId={organization.id} />
         <ApprovalRouteEditor organizationId={organization.id} />
+        <ArchivePolicyEditor organizationId={organization.id} />
 
         <Card className="gap-3">
           <TextField

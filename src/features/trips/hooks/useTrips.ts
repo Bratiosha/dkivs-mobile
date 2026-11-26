@@ -41,6 +41,12 @@ function useFocusedLoad<T>(loader: () => Promise<T>) {
   return { data, error, refreshing, refresh, reload: load };
 }
 
+/** Archyvuotos komandiruotės (F-22). */
+export function useArchivedTrips() {
+  const { data, ...rest } = useFocusedLoad(tripsApi.listArchived);
+  return { trips: data, ...rest };
+}
+
 /** Prisijungusio darbuotojo prašymai. */
 export function useMyTrips() {
   const { user } = useSession();

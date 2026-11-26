@@ -110,6 +110,7 @@ function AppNavigator({
         <Stack.Screen name="audit-log" />
         <Stack.Screen name="departments" />
         <Stack.Screen name="templates" />
+        <Stack.Screen name="archive" />
         <Stack.Screen name="notifications" />
       </Stack.Protected>
       {/* Su laikinu slaptažodžiu pasiekiamas tik slaptažodžio keitimas */}

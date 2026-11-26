@@ -53,6 +53,11 @@ export default function TripsScreen() {
               title="Naujas prašymas"
               onPress={() => router.push("/new-trip")}
             />
+            <Button
+              title="Archyvas"
+              variant="ghost"
+              onPress={() => router.push("/archive")}
+            />
             {trips && trips.length > 0 && (
               <TripFilters
                 value={search}

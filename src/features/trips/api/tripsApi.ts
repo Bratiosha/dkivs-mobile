@@ -11,7 +11,7 @@ const TRIP_SELECT = `
   host_organization, expected_results, start_date, end_date, transport,
   accommodation_needed, advance_needed, substitute,
   cost_transport, cost_accommodation, cost_other, estimated_cost, notes,
-  status, decided_at, decision_comment, created_at, first_approved_at,
+  status, decided_at, decision_comment, created_at, first_approved_at, archived_at,
   report_status, report_submitted_at, report_reviewed_at, report_comment, paid_at,
   per_diem_days, per_diem_rate, per_diem_amount, advance_amount, advance_paid_at,
   employee:employees!trip_requests_employee_id_fkey (id, first_name, last_name, position),
@@ -68,6 +68,7 @@ interface TripRow {
   decider: EmployeeRow | null;
   first_approver: EmployeeRow | null;
   first_approved_at: string | null;
+  archived_at: string | null;
   reviewer: EmployeeRow | null;
   department: { name: string } | null;
 }
@@ -126,6 +127,7 @@ const toTripRequest = (row: TripRow): TripRequest => ({
   advanceAmount: toMoney(row.advance_amount),
   advancePaidAt: row.advance_paid_at,
   createdAt: row.created_at,
+  archivedAt: row.archived_at,
 });
 
 const rows = (data: unknown) => (data as TripRow[]).map(toTripRequest);
@@ -137,6 +139,7 @@ export const tripsApi = {
       .from("trip_requests")
       .select(TRIP_SELECT)
       .eq("employee_id", employeeId)
+      .is("archived_at", null)
       .order("created_at", { ascending: false });
     if (error) throw toAppError(error);
     return rows(data);
@@ -154,7 +157,8 @@ export const tripsApi = {
     let query = supabase
       .from("trip_requests")
       .select(TRIP_SELECT)
-      .neq("employee_id", employeeId);
+      .neq("employee_id", employeeId)
+      .is("archived_at", null);
     if (filter === "pending") {
       // Vadovui — tik pirmo žingsnio; admin mato visus laukiančius
       query = query.eq("status", "pending").order("start_date");
@@ -185,6 +189,18 @@ export const tripsApi = {
         .limit(50);
     }
     const { data, error } = await query;
+    if (error) throw toAppError(error);
+    return rows(data);
+  },
+
+  /** Archyvuotos komandiruotės, kurias naudotojas mato (RLS), naujausios viršuje. */
+  async listArchived(): Promise<TripRequest[]> {
+    const { data, error } = await supabase
+      .from("trip_requests")
+      .select(TRIP_SELECT)
+      .not("archived_at", "is", null)
+      .order("end_date", { ascending: false })
+      .limit(300);
     if (error) throw toAppError(error);
     return rows(data);
   },

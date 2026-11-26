@@ -159,6 +159,11 @@ Padaliniuose ir nustatymuose admin nustato **antro patvirtinimo ribą** (€) ir
 - Patvirtinta komandiruotė → **Dokumentai**: *Įsakymas dėl komandiravimo* ir *Komandiruotės pažymėjimas* (PDF) su komandiruotės duomenimis, dienpinigiais pagal nutarimą Nr. 526, avansu ir parašų vietomis.
 - Profilis → **Dokumentų šablonai** (admin): tekstą galima keisti, žymos (`{{darbuotojas}}`, `{{salis}}`, `{{laikotarpis}}`, `{{dienpinigiai}}`…) įterpiamos paspaudus, yra peržiūra su pavyzdžiu ir „Atkurti numatytąjį“. Lentelė `document_templates`.
 
+## Archyvas ir saugojimo terminai
+
+- Užbaigtos komandiruotės (apmokėtos, atmestos, atšauktos) po **N dienų** (numatyta 90) kasdien automatiškai archyvuojamos (`pg_cron` užduotis `dkivs-daily-archive`). Jos dingsta iš aktyvių sąrašų, bet lieka ataskaitose ir **Archyve** (Komandiruotės → Archyvas, tvirtintojams — ikona šalia Ataskaitų).
+- **Saugojimo terminas** (numatyta 10 m. nuo grįžimo) — jam suėjus admin komandiruotės ekrane gali dokumentus **sunaikinti** (išlaidos, kvitai, priedai). Sunaikinimas lieka veiksmų žurnale. Admin gali ir archyvuoti ranka ar grąžinti iš archyvo; terminus keičia Padaliniuose ir nustatymuose.
+
 ## Testinės paskyros (supabase/seed.sql)
 
 Laikinas slaptažodis visiems: `Laikinas123`. Prisijungus pirmą kartą programėlė paprašys jį pakeisti.

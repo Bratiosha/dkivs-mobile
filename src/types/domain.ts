@@ -116,6 +116,8 @@ export interface TripRequest {
   advancePaidAt: string | null;
   /** ISO data */
   createdAt: string;
+  /** Archyvavimo laikas (F-22); null — aktyvi */
+  archivedAt: string | null;
 }
 
 /** Maksimali dienpinigių norma šaliai (Vyriausybės nutarimas Nr. 526). */
