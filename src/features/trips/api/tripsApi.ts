@@ -11,11 +11,12 @@ const TRIP_SELECT = `
   host_organization, expected_results, start_date, end_date, transport,
   accommodation_needed, advance_needed, substitute,
   cost_transport, cost_accommodation, cost_other, estimated_cost, notes,
-  status, decided_at, decision_comment, created_at,
+  status, decided_at, decision_comment, created_at, first_approved_at,
   report_status, report_submitted_at, report_reviewed_at, report_comment, paid_at,
   per_diem_days, per_diem_rate, per_diem_amount, advance_amount, advance_paid_at,
   employee:employees!trip_requests_employee_id_fkey (id, first_name, last_name, position),
   decider:employees!trip_requests_decided_by_fkey (id, first_name, last_name, position),
+  first_approver:employees!trip_requests_first_approved_by_fkey (id, first_name, last_name, position),
   reviewer:employees!trip_requests_report_reviewed_by_fkey (id, first_name, last_name, position),
   department:departments (name)
 `;
@@ -65,6 +66,8 @@ interface TripRow {
   advance_paid_at: string | null;
   employee: EmployeeRow | null;
   decider: EmployeeRow | null;
+  first_approver: EmployeeRow | null;
+  first_approved_at: string | null;
   reviewer: EmployeeRow | null;
   department: { name: string } | null;
 }
@@ -106,6 +109,8 @@ const toTripRequest = (row: TripRow): TripRequest => ({
   estimatedCost: toMoney(row.estimated_cost),
   notes: row.notes,
   status: row.status,
+  firstApprovedBy: row.first_approver ? toEmployee(row.first_approver) : null,
+  firstApprovedAt: row.first_approved_at,
   decidedBy: row.decider ? toEmployee(row.decider) : null,
   decidedAt: row.decided_at,
   decisionComment: row.decision_comment,
@@ -144,13 +149,21 @@ export const tripsApi = {
   async listForApproval(
     employeeId: string,
     filter: ApprovalFilter,
+    includeSecondStep = false,
   ): Promise<TripRequest[]> {
     let query = supabase
       .from("trip_requests")
       .select(TRIP_SELECT)
       .neq("employee_id", employeeId);
     if (filter === "pending") {
+      // Vadovui — tik pirmo žingsnio; admin mato visus laukiančius
       query = query.eq("status", "pending").order("start_date");
+      if (!includeSecondStep) query = query.is("first_approved_by", null);
+    } else if (filter === "second_step") {
+      query = query
+        .eq("status", "pending")
+        .not("first_approved_by", "is", null)
+        .order("start_date");
     } else if (filter === "approved") {
       query = query
         .eq("status", "approved")
@@ -226,7 +239,18 @@ export const tripsApi = {
       p_comment: comment,
     });
     if (error) throw toAppError(error);
-    notifyTripEvent("trip_decided", id);
+    // Patvirtinus 1 žingsnį prašymas lieka laukti antro tvirtintojo (F-15)
+    const { data } = await supabase
+      .from("trip_requests")
+      .select("status")
+      .eq("id", id)
+      .maybeSingle();
+    notifyTripEvent(
+      approve && data?.status === "pending"
+        ? "trip_first_approved"
+        : "trip_decided",
+      id,
+    );
   },
 
   /** Darbuotojas pateikia išlaidų ataskaitą buhalteriui; išlaidos užrakinamos. */

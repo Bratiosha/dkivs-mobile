@@ -15,6 +15,7 @@ import {
 } from "@/features/employees";
 import { TripLimitEditor } from "@/features/budgets";
 import { ReportDeadlineEditor } from "@/features/deadlines";
+import { ApprovalRouteEditor } from "@/features/trips";
 import { getErrorMessage } from "@/lib/errors";
 
 /** Padalinių valdymas (F-18) — tik administratoriui. */
@@ -65,6 +66,7 @@ export default function DepartmentsScreen() {
 
         <TripLimitEditor organizationId={organization.id} />
         <ReportDeadlineEditor organizationId={organization.id} />
+        <ApprovalRouteEditor organizationId={organization.id} />
 
         <Card className="gap-3">
           <TextField

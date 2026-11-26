@@ -26,4 +26,10 @@ export interface CreateTripInput {
  * report_submitted / report_verified / approved — finansams.
  */
 export type ApprovalFilter =
-  "pending" | "decided" | "approved" | "report_submitted" | "report_verified";
+  | "pending"
+  /** Laukia antro patvirtinimo (F-15) */
+  | "second_step"
+  | "decided"
+  | "approved"
+  | "report_submitted"
+  | "report_verified";

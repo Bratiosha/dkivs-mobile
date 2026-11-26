@@ -2,7 +2,11 @@ import { supabase } from "@/lib/supabase";
 
 /** Atitinka supabase/functions/notify įvykius. */
 export type TripEvent =
-  "trip_submitted" | "trip_decided" | "report_submitted" | "report_reviewed";
+  | "trip_submitted"
+  | "trip_first_approved"
+  | "trip_decided"
+  | "report_submitted"
+  | "report_reviewed";
 
 /**
  * Praneša susijusiems žmonėms apie įvykį (push). Kam siųsti, nusprendžia

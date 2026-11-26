@@ -84,6 +84,10 @@ export interface TripRequest {
   estimatedCost: number | null;
   notes: string;
   status: TripStatus;
+  /** Pirmas tvirtinimo žingsnis (F-15); null — dar nepatvirtinta */
+  firstApprovedBy: EmployeeSummary | null;
+  /** ISO data */
+  firstApprovedAt: string | null;
   decidedBy: EmployeeSummary | null;
   /** ISO data */
   decidedAt: string | null;

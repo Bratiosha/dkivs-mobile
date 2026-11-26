@@ -16,6 +16,7 @@ import {
   isSearchActive,
   TripCard,
   TripFilters,
+  useApprovalRoute,
   useApprovalTrips,
   type ApprovalFilter,
   type TripSearch,
@@ -27,6 +28,11 @@ const APPROVER_FILTERS: { value: ApprovalFilter; label: string }[] = [
   { value: "decided", label: "Išspręsti" },
 ];
 
+const SECOND_STEP_FILTER: { value: ApprovalFilter; label: string } = {
+  value: "second_step",
+  label: "2 žingsnis",
+};
+
 const FINANCE_FILTERS: { value: ApprovalFilter; label: string }[] = [
   { value: "report_submitted", label: "Laukia patikrinimo" },
   { value: "report_verified", label: "Laukia apmokėjimo" },
@@ -34,6 +40,11 @@ const FINANCE_FILTERS: { value: ApprovalFilter; label: string }[] = [
 ];
 
 const EMPTY: Record<ApprovalFilter, { title: string; description: string }> = {
+  second_step: {
+    title: "Nėra laukiančių antro patvirtinimo",
+    description:
+      "Čia atsiras prašymai, kuriuos patvirtino vadovas, bet pagal įmonės maršrutą reikia ir jūsų sprendimo.",
+  },
   pending: {
     title: "Nėra laukiančių prašymų",
     description:
@@ -66,7 +77,13 @@ export default function ApprovalsScreen() {
   const router = useRouter();
   const { user, department, organization } = useSession();
   const canApprove = APPROVER_ROLES.includes(user.role);
-  const filters = canApprove ? APPROVER_FILTERS : FINANCE_FILTERS;
+  const route = useApprovalRoute(organization.id);
+  // Antro žingsnio tvirtintojas buhalteris — jam papildomas skirtukas (F-15)
+  const filters = canApprove
+    ? APPROVER_FILTERS
+    : route.threshold !== null && route.secondApproverRole === "finance"
+      ? [SECOND_STEP_FILTER, ...FINANCE_FILTERS]
+      : FINANCE_FILTERS;
   const [filter, setFilter] = useState<ApprovalFilter>(filters[0].value);
   const { trips, error, refreshing, refresh } = useApprovalTrips(filter);
   const [search, setSearch] = useState<TripSearch>(EMPTY_SEARCH);

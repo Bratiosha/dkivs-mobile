@@ -106,7 +106,11 @@ export function TripCard({
           />
         ) : (
           <Badge
-            label={TRIP_STATUS_LABELS[trip.status]}
+            label={
+              trip.status === "pending" && trip.firstApprovedBy
+                ? "2 žingsnis"
+                : TRIP_STATUS_LABELS[trip.status]
+            }
             tone={STATUS_TONES[trip.status]}
           />
         )}

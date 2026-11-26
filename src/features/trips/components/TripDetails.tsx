@@ -88,6 +88,12 @@ export function TripDetails({ trip }: { trip: TripRequest }) {
             value={trip.decidedAt ? formatDateTime(trip.decidedAt) : ""}
           />
           <Field label="Komentaras" value={trip.decisionComment ?? ""} />
+          {trip.firstApprovedBy && (
+            <Field
+              label="1 žingsnis — patvirtino"
+              value={`${getFullName(trip.firstApprovedBy)}${trip.firstApprovedAt ? `, ${formatDateTime(trip.firstApprovedAt)}` : ""}`}
+            />
+          )}
         </SectionCard>
       )}
 

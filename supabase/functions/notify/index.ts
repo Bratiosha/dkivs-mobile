@@ -7,6 +7,7 @@
 // pranešimų ar pranešimų pasirinktiems žmonėms.
 //
 //   trip_submitted   — darbuotojas pateikė prašymą    → padalinio vadovai (nėra — admin)
+//   trip_first_approved — 1 žingsnis patvirtintas      → antro žingsnio tvirtintojai
 //   trip_decided     — vadovas patvirtino / atmetė     → darbuotojas
 //   report_submitted — darbuotojas pateikė ataskaitą   → finansai (nėra — admin)
 //   report_reviewed  — finansai patikrino / grąžino / apmokėjo → darbuotojas
@@ -15,11 +16,13 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 type Event =
   | "trip_submitted"
+  | "trip_first_approved"
   | "trip_decided"
   | "report_submitted"
   | "report_reviewed";
 const EVENTS: Event[] = [
   "trip_submitted",
+  "trip_first_approved",
   "trip_decided",
   "report_submitted",
   "report_reviewed",
@@ -53,6 +56,7 @@ interface Trip {
   destination: string;
   status: "pending" | "returned" | "approved" | "rejected" | "cancelled";
   decided_by: string | null;
+  first_approved_by: string | null;
   report_status: "open" | "submitted" | "returned" | "verified" | "paid";
   report_reviewed_by: string | null;
   employee: { first_name: string; last_name: string } | null;
@@ -92,7 +96,7 @@ Deno.serve(async (req) => {
   const { data: trip } = await admin
     .from("trip_requests")
     .select(
-      "id, employee_id, organization_id, department_id, destination, status, decided_by, report_status, report_reviewed_by, employee:employees!trip_requests_employee_id_fkey (first_name, last_name)",
+      "id, employee_id, organization_id, department_id, destination, status, decided_by, first_approved_by, report_status, report_reviewed_by, employee:employees!trip_requests_employee_id_fkey (first_name, last_name)",
     )
     .eq("id", tripId)
     .maybeSingle<Trip>();
@@ -133,6 +137,21 @@ Deno.serve(async (req) => {
       recipients: await roleOrAdmins("manager", trip.department_id),
       title: "Naujas komandiruotės prašymas",
       body: `${employeeName} prašo komandiruotės: ${trip.destination}`,
+    };
+  } else if (event === "trip_first_approved") {
+    if (trip.first_approved_by !== caller.id || trip.status !== "pending")
+      return fail("FORBIDDEN", 403);
+    const { data: org } = await admin
+      .from("organizations")
+      .select("second_approver_role")
+      .eq("id", trip.organization_id)
+      .single();
+    message = {
+      recipients: (await roleOrAdmins(org?.second_approver_role ?? "admin")).filter(
+        (id) => id !== caller.id,
+      ),
+      title: "Laukia antro patvirtinimo",
+      body: `${employeeName}: ${trip.destination} — vadovas patvirtino, reikia jūsų sprendimo.`,
     };
   } else if (event === "trip_decided") {
     const decided = {

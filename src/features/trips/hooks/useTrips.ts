@@ -53,8 +53,8 @@ export function useMyTrips() {
 export function useApprovalTrips(filter: ApprovalFilter) {
   const { user } = useSession();
   const loader = useCallback(
-    () => tripsApi.listForApproval(user.id, filter),
-    [user.id, filter],
+    () => tripsApi.listForApproval(user.id, filter, user.role === "admin"),
+    [user.id, user.role, filter],
   );
   const { data, ...rest } = useFocusedLoad(loader);
   return { trips: data, ...rest };

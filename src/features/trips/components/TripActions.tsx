@@ -9,6 +9,9 @@ import { getErrorMessage } from "@/lib/errors";
 import type { TripRequest } from "@/types/domain";
 
 import { tripsApi } from "../api/tripsApi";
+import { canDecideTrip, needsSecondStep } from "../approvalRoute";
+import { formatMoney } from "../format";
+import { useApprovalRoute } from "../hooks/useApprovalRoute";
 
 type Action = "approve" | "return" | "reject" | "cancel";
 
@@ -25,7 +28,8 @@ export function TripActions({
   onChanged: () => void;
 }) {
   const router = useRouter();
-  const { user, department } = useSession();
+  const { user, organization } = useSession();
+  const route = useApprovalRoute(organization.id);
   const [comment, setComment] = useState("");
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [busy, setBusy] = useState<Action | null>(null);
@@ -34,11 +38,10 @@ export function TripActions({
   if (trip.status !== "pending" && trip.status !== "returned") return null;
 
   const isOwn = trip.employee.id === user.id;
-  const canDecide =
-    trip.status === "pending" &&
-    !isOwn &&
-    ((user.role === "manager" && department.id === trip.departmentId) ||
-      user.role === "admin");
+  const canDecide = canDecideTrip(trip, user, route);
+  const secondStepAfter = needsSecondStep(trip, user.role, route);
+  const secondRoleLabel =
+    route.secondApproverRole === "finance" ? "buhalteris" : "administratorius";
 
   const run = async (action: Action, fn: () => Promise<void>) => {
     setError(null);
@@ -75,6 +78,18 @@ export function TripActions({
         <Text className="font-display text-xl uppercase tracking-wide text-ink">
           Jūsų sprendimas
         </Text>
+        {trip.firstApprovedBy && (
+          <Alert
+            tone="info"
+            message={`Antras tvirtinimo žingsnis: ${trip.firstApprovedBy.firstName} ${trip.firstApprovedBy.lastName} jau patvirtino${trip.decisionComment ? ` („${trip.decisionComment}“)` : ""}.`}
+          />
+        )}
+        {secondStepAfter && route.threshold !== null && (
+          <Alert
+            tone="info"
+            message={`Planuota suma ≥ ${formatMoney(route.threshold)} — patvirtinus prašymą dar tvirtins ${secondRoleLabel}.`}
+          />
+        )}
         {error && <Alert message={error} />}
         <TextField
           label="Komentaras"
@@ -84,7 +99,7 @@ export function TripActions({
           multiline
         />
         <Button
-          title="Patvirtinti"
+          title={secondStepAfter ? "Patvirtinti ir perduoti" : "Patvirtinti"}
           loading={busy === "approve"}
           disabled={busy !== null}
           onPress={() =>
@@ -127,7 +142,11 @@ export function TripActions({
         ) : (
           <Alert
             tone="info"
-            message="Prašymas laukia sprendimo. Jį tvirtina jūsų padalinio vadovas arba administratorius — savo prašymo tvirtinti negalima. Kol sprendimo nėra, prašymą galite redaguoti."
+            message={
+              trip.firstApprovedBy
+                ? `Vadovas patvirtino — prašymas laukia antro patvirtinimo (${secondRoleLabel}). Redaguojant pirmas patvirtinimas panaikinamas.`
+                : "Prašymas laukia sprendimo. Jį tvirtina jūsų padalinio vadovas arba administratorius — savo prašymo tvirtinti negalima. Kol sprendimo nėra, prašymą galite redaguoti."
+            }
           />
         )}
         {error && <Alert message={error} />}
@@ -179,7 +198,9 @@ export function TripActions({
       message={
         trip.status === "returned"
           ? "Prašymas grąžintas darbuotojui tikslinti."
-          : "Prašymas laukia sprendimo. Tvirtinti gali darbuotojo padalinio vadovas arba administratorius."
+          : trip.firstApprovedBy
+            ? `Vadovas patvirtino — laukia antro patvirtinimo (${secondRoleLabel}).`
+            : "Prašymas laukia sprendimo. Tvirtinti gali darbuotojo padalinio vadovas arba administratorius."
       }
     />
   );

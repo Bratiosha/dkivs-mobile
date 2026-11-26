@@ -150,6 +150,10 @@ Padalinių ekrane admin nustato kiekvieno padalinio **metinį biudžetą** ir į
 - Išlaidą galima įvesti užsienio valiuta: programėlė parenka **ECB kursą** išlaidos dienai (nemokamas Frankfurter API; Lietuvos bankas šioms valiutoms skelbia tuos pačius kursus), jį galima pataisyti ranka. Saugoma originali suma, valiuta ir kursas, o visos sumos skaičiuojamos eurais.
 - Buhalteris prie konkrečios išlaidos gali **pažymėti, ką taisyti**. Grąžinant ataskaitą su pažymėtais įrašais bendras komentaras nebūtinas; darbuotojas mato pastabą prie įrašo. Patikrinus žymos nuimamos.
 
+## Tvirtinimo maršrutai
+
+Padaliniuose ir nustatymuose admin nustato **antro patvirtinimo ribą** (€) ir **antrą tvirtintoją** (administratorius arba buhalteris). Maršrutas: padalinio vadovas → jei planuota suma ≥ ribos, antras tvirtintojas → patvirtinta. Antram tvirtintojui siunčiamas pranešimas, buhalteriui atsiranda skirtukas „2 žingsnis“. Grąžinus ar pakeitus prašymo sumas / datas pirmas patvirtinimas panaikinamas. Tuščia riba — vienas žingsnis (kaip anksčiau).
+
 ## Testinės paskyros (supabase/seed.sql)
 
 Laikinas slaptažodis visiems: `Laikinas123`. Prisijungus pirmą kartą programėlė paprašys jį pakeisti.
