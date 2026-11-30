@@ -58,7 +58,7 @@ export const PLACEHOLDERS: {
   {
     key: "transportas",
     label: "Transportas",
-    value: (c) => formatTransports(c.trip.transports),
+    value: (c) => formatTransports(c.trip.transports, c.trip.transportOther),
   },
   {
     key: "apgyvendinimas",

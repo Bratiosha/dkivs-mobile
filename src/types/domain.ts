@@ -73,6 +73,8 @@ export interface TripRequest {
   endDate: string;
   /** Vienas ar keli transporto būdai */
   transports: TransportType[];
+  /** Įrašytas būdas, kai pasirinkta „Kita“ */
+  transportOther: string;
   accommodationNeeded: boolean;
   advanceNeeded: boolean;
   /** Kas pavaduos nesant */

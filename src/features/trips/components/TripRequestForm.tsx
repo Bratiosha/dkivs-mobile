@@ -56,6 +56,7 @@ function defaultsFor(trip?: TripRequest): TripRequestFormValues {
       startDate: "",
       endDate: "",
       transports: [],
+      transportOther: "",
       accommodationNeeded: false,
       advanceNeeded: false,
       substitute: "",
@@ -75,6 +76,7 @@ function defaultsFor(trip?: TripRequest): TripRequestFormValues {
     startDate: trip.startDate,
     endDate: trip.endDate,
     transports: trip.transports,
+    transportOther: trip.transportOther,
     accommodationNeeded: trip.accommodationNeeded,
     advanceNeeded: trip.advanceNeeded,
     substitute: trip.substitute,
@@ -123,6 +125,7 @@ export function TripRequestForm({
       })),
     [rates],
   );
+  const transports = useWatch({ control, name: "transports" });
   const [country, endDate] = useWatch({
     control,
     name: ["country", "endDate"],
@@ -268,6 +271,16 @@ export function TripRequestForm({
         multiple
         choices={TRANSPORT_CHOICES}
       />
+      {transports?.includes("other") && (
+        <FormTextField
+          control={control}
+          name="transportOther"
+          label="Koks kitas transportas?"
+          placeholder="pvz. Keltas, nuomotas automobilis"
+          icon="create-outline"
+          maxLength={100}
+        />
+      )}
       <FormSwitchField
         control={control}
         name="accommodationNeeded"

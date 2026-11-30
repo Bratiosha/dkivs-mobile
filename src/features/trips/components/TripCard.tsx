@@ -152,7 +152,10 @@ export function TripCard({
         Nr. {trip.regNumber}
       </Text>
       <View className="flex-row gap-4">
-        <Field label="Transportas" value={formatTransports(trip.transports)} />
+        <Field
+          label="Transportas"
+          value={formatTransports(trip.transports, trip.transportOther)}
+        />
         <Field
           label="Planuota"
           value={

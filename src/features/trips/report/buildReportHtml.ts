@@ -130,7 +130,7 @@ export function buildReportHtml({
     ${row("Komandiruotės vieta", `${trip.destination}, ${trip.country}`)}
     ${row("Laikotarpis", `${formatDateRange(trip.startDate, trip.endDate)} (${daysBetween(trip.startDate, trip.endDate)} d.)`)}
     ${row("Tikslas", trip.purpose)}
-    ${row("Transportas", formatTransports(trip.transports))}
+    ${row("Transportas", formatTransports(trip.transports, trip.transportOther))}
     ${row("Patvirtino", trip.decidedBy ? `${getFullName(trip.decidedBy)}${trip.decidedAt ? `, ${formatDateTime(trip.decidedAt)}` : ""}` : "")}
     ${row("Ataskaitos būsena", REPORT_STATUS_LABELS[trip.reportStatus])}
     ${row("Pateikta", trip.reportSubmittedAt ? formatDateTime(trip.reportSubmittedAt) : "")}

@@ -50,6 +50,7 @@ export const tripRequestSchema = z
         ]),
       )
       .min(1, { error: "Pasirinkite bent vieną transporto būdą" }),
+    transportOther: z.string().trim().max(100, { error: "Per ilgas" }),
     accommodationNeeded: z.boolean(),
     advanceNeeded: z.boolean(),
     substitute: z.string().trim(),
@@ -61,7 +62,12 @@ export const tripRequestSchema = z
   .refine((data) => data.endDate >= data.startDate, {
     error: "Pabaiga negali būti ankstesnė už pradžią",
     path: ["endDate"],
-  });
+  })
+  .refine(
+    (data) =>
+      !data.transports.includes("other") || data.transportOther.length > 0,
+    { error: "Įrašykite, koks tai transportas", path: ["transportOther"] },
+  );
 
 export type TripRequestFormValues = z.infer<typeof tripRequestSchema>;
 

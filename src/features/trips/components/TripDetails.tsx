@@ -113,7 +113,10 @@ export function TripDetails({ trip }: { trip: TripRequest }) {
       </SectionCard>
 
       <SectionCard title="Kelionė">
-        <Field label="Transportas" value={formatTransports(trip.transports)} />
+        <Field
+          label="Transportas"
+          value={formatTransports(trip.transports, trip.transportOther)}
+        />
         <Field
           label="Reikia apgyvendinimo"
           value={yesNo(trip.accommodationNeeded)}

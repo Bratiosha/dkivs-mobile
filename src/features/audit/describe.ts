@@ -48,6 +48,7 @@ const TRIP_FIELDS: Record<
     "Transportas",
     (v) => TRANSPORT_LABELS[v as TransportType] ?? text(v),
   ],
+  transport_other: ["Kitas transportas", text],
   transports: [
     "Transportas",
     (v) =>

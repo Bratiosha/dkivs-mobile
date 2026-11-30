@@ -21,6 +21,7 @@ export const SAMPLE_TRIP: TripRequest = {
   startDate: "2026-12-07",
   endDate: "2026-12-09",
   transports: ["company_car", "public_transport"],
+  transportOther: "",
   accommodationNeeded: true,
   advanceNeeded: true,
   substitute: "Rūta Kazlauskienė",
