@@ -11,6 +11,8 @@ export interface NewExpenseInput {
   tripId: string;
   organizationId: string;
   category: ExpenseCategory;
+  /** Kai category = „other“ */
+  categoryOther: string;
   /** Eurais */
   amount: number;
   /** Užsienio valiuta (F-07); null — eurais */
@@ -27,6 +29,7 @@ interface ExpenseRow {
   trip_id: string;
   employee_id: string;
   category: ExpenseCategory;
+  category_other: string;
   amount: number | string;
   spent_on: string;
   description: string;
@@ -72,7 +75,7 @@ export const expensesApi = {
     const { data, error } = await supabase
       .from("trip_expenses")
       .select(
-        "id, trip_id, employee_id, category, amount, spent_on, description, receipt_path, currency, amount_original, exchange_rate, review_comment",
+        "id, trip_id, employee_id, category, category_other, amount, spent_on, description, receipt_path, currency, amount_original, exchange_rate, review_comment",
       )
       .eq("trip_id", tripId)
       .order("spent_on")
@@ -96,6 +99,7 @@ export const expensesApi = {
       tripId: r.trip_id,
       employeeId: r.employee_id,
       category: r.category,
+      categoryOther: r.category_other,
       amount: Number(r.amount),
       currency: r.currency,
       amountOriginal:
@@ -130,6 +134,7 @@ export const expensesApi = {
     const { error } = await supabase.from("trip_expenses").insert({
       trip_id: input.tripId,
       category: input.category,
+      category_other: input.category === "other" ? input.categoryOther : "",
       amount: input.amount,
       currency: input.foreign?.currency ?? "EUR",
       amount_original: input.foreign?.amount ?? null,

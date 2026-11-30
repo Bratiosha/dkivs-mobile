@@ -48,6 +48,7 @@ export function ExpenseForm({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
       category: undefined,
+      categoryOther: "",
       amount: "",
       // Dažniausiai išlaida būna komandiruotės metu
       spentOn: todayIso() < trip.startDate ? trip.startDate : todayIso(),
@@ -58,9 +59,9 @@ export function ExpenseForm({
   });
 
   // Užsienio valiuta (F-07): ECB kursas išlaidos dienai, galima pataisyti
-  const [currency, spentOn, amountText, rateText] = useWatch({
+  const [currency, spentOn, amountText, rateText, category] = useWatch({
     control,
-    name: ["currency", "spentOn", "amount", "rate"],
+    name: ["currency", "spentOn", "amount", "rate", "category"],
   });
   const [rateInfo, setRateInfo] = useState<string | null>(null);
   const currencyOptions = useMemo(
@@ -107,6 +108,7 @@ export function ExpenseForm({
         tripId: trip.id,
         organizationId: organization.id,
         category: values.category,
+        categoryOther: values.categoryOther,
         amount:
           values.currency === "EUR"
             ? parseMoney(values.amount)!
@@ -153,6 +155,16 @@ export function ExpenseForm({
         label="Kategorija"
         choices={CATEGORY_CHOICES}
       />
+      {category === "other" && (
+        <FormTextField
+          control={control}
+          name="categoryOther"
+          label="Kokia tai išlaida?"
+          placeholder="pvz. Ryšys, bagažas, spausdinimas"
+          icon="pricetag-outline"
+          maxLength={60}
+        />
+      )}
       <FormSelectField
         control={control}
         name="currency"

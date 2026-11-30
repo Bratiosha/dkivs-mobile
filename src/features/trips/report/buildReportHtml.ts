@@ -1,5 +1,5 @@
 import {
-  EXPENSE_CATEGORY_LABELS,
+  expenseCategoryLabel,
   REPORT_STATUS_LABELS,
   formatTransports,
 } from "@/constants/trips";
@@ -58,7 +58,7 @@ export function buildReportHtml({
         <tr>
           <td class="num">${i + 1}</td>
           <td>${escape(e.spentOn)}</td>
-          <td>${escape(EXPENSE_CATEGORY_LABELS[e.category])}</td>
+          <td>${escape(expenseCategoryLabel(e))}</td>
           <td>${escape(e.description)}${e.currency !== "EUR" && e.amountOriginal !== null ? `<br /><small>${e.amountOriginal.toFixed(2).replace(".", ",")} ${escape(e.currency)}, kursas 1 EUR = ${String(e.exchangeRate).replace(".", ",")} ${escape(e.currency)}</small>` : ""}</td>
           <td>${annexNo.has(e.id) ? `Priedas Nr. ${annexNo.get(e.id)}` : e.receiptPath ? (isPdf(e.receiptPath) ? "PDF (pridedamas atskirai)" : "Nepavyko įkelti") : "Nėra"}</td>
           <td class="money">${formatMoney(e.amount)}</td>
@@ -71,7 +71,7 @@ export function buildReportHtml({
       (e) => `
         <section class="annex">
           <h2>Priedas Nr. ${annexNo.get(e.id)}</h2>
-          <p>${escape(EXPENSE_CATEGORY_LABELS[e.category])} · ${escape(e.spentOn)} · <strong>${formatMoney(e.amount)}</strong>${e.description ? ` · ${escape(e.description)}` : ""}</p>
+          <p>${escape(expenseCategoryLabel(e))} · ${escape(e.spentOn)} · <strong>${formatMoney(e.amount)}</strong>${e.description ? ` · ${escape(e.description)}` : ""}</p>
           <img src="${receipts.get(e.id)}" alt="Kvitas" />
         </section>`,
     )

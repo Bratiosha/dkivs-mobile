@@ -9,7 +9,7 @@ import { Text } from "@/components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Alert, Button, Card, TextField } from "@/components/ui";
-import { EXPENSE_CATEGORY_LABELS } from "@/constants/trips";
+import { expenseCategoryLabel } from "@/constants/trips";
 import { useSession } from "@/features/auth";
 import { getErrorMessage } from "@/lib/errors";
 import type { TripExpense, TripRequest } from "@/types/domain";
@@ -217,7 +217,7 @@ function ExpenseRow({
             </Text>
           )}
           <Text className="text-sm text-ink">
-            {EXPENSE_CATEGORY_LABELS[expense.category]}
+            {expenseCategoryLabel(expense)}
           </Text>
           <Text className="font-mono text-xs text-ink-muted">
             {expense.spentOn}

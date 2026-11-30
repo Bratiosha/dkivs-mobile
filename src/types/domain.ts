@@ -142,7 +142,15 @@ export type ReportStatus =
   "open" | "submitted" | "returned" | "verified" | "paid";
 
 export type ExpenseCategory =
-  "transport" | "fuel" | "accommodation" | "meals" | "other";
+  | "transport"
+  | "fuel"
+  | "parking"
+  | "tolls"
+  | "accommodation"
+  | "meals"
+  | "event_fee"
+  | "visa_insurance"
+  | "other";
 
 /** Faktinė komandiruotės išlaida su kvito nuotrauka. */
 export interface TripExpense {
@@ -150,6 +158,8 @@ export interface TripExpense {
   tripId: string;
   employeeId: string;
   category: ExpenseCategory;
+  /** Darbuotojo įrašyta kategorija, kai pasirinkta „Kita“ */
+  categoryOther: string;
   /** Eurais (užsienio valiutai — perskaičiuota pagal kursą) */
   amount: number;
   /** ISO kodas, pvz. EUR, USD (F-07) */

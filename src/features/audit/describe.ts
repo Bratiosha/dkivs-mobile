@@ -1,6 +1,6 @@
 import { ROLE_LABELS, USER_STATUS_LABELS } from "@/constants/roles";
 import {
-  EXPENSE_CATEGORY_LABELS,
+  expenseCategoryLabel,
   REPORT_STATUS_LABELS,
   formatTransports,
   TRANSPORT_LABELS,
@@ -156,7 +156,7 @@ function describeTrip(e: AuditEntry): Omit<AuditEvent, "entry" | "version"> {
 
 function describeExpense(e: AuditEntry): Omit<AuditEvent, "entry" | "version"> {
   const d = (e.newData ?? e.oldData ?? {}) as Data;
-  const label = `${money(d.amount)} — ${EXPENSE_CATEGORY_LABELS[d.category as ExpenseCategory] ?? ""}`;
+  const label = `${money(d.amount)} — ${expenseCategoryLabel({ category: d.category as ExpenseCategory, categoryOther: (d.category_other as string) ?? "" }) ?? ""}`;
   const details = [
     label,
     d.description ? `„${text(d.description)}“` : "",

@@ -73,9 +73,21 @@ export type TripRequestFormValues = z.infer<typeof tripRequestSchema>;
 
 export const expenseSchema = z
   .object({
-    category: z.enum(["transport", "fuel", "accommodation", "meals", "other"], {
-      error: "Pasirinkite kategoriją",
-    }),
+    category: z.enum(
+      [
+        "transport",
+        "fuel",
+        "parking",
+        "tolls",
+        "accommodation",
+        "meals",
+        "event_fee",
+        "visa_insurance",
+        "other",
+      ],
+      { error: "Pasirinkite kategoriją" },
+    ),
+    categoryOther: z.string().trim().max(60, { error: "Per ilgas" }),
     amount: z
       .string()
       .trim()
@@ -100,6 +112,10 @@ export const expenseSchema = z
       return Number.isFinite(rate) && rate > 0;
     },
     { error: "Įveskite kursą: kiek valiutos už 1 €", path: ["rate"] },
-  );
+  )
+  .refine((v) => v.category !== "other" || v.categoryOther.length > 0, {
+    error: "Įrašykite, kokia tai išlaida",
+    path: ["categoryOther"],
+  });
 
 export type ExpenseFormValues = z.infer<typeof expenseSchema>;

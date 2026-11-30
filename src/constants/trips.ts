@@ -16,10 +16,23 @@ export const REPORT_STATUS_LABELS: Record<ReportStatus, string> = {
 export const EXPENSE_CATEGORY_LABELS: Record<ExpenseCategory, string> = {
   transport: "Kelionė (bilietai, taksi)",
   fuel: "Kuras",
+  parking: "Parkavimas",
+  tolls: "Kelių mokesčiai",
   accommodation: "Apgyvendinimas",
   meals: "Maitinimas",
+  event_fee: "Renginio / konferencijos mokestis",
+  visa_insurance: "Viza, draudimas",
   other: "Kita",
 };
+
+/** Kategorijos pavadinimas: „Kita“ — darbuotojo įrašytas. */
+export const expenseCategoryLabel = (e: {
+  category: ExpenseCategory;
+  categoryOther?: string;
+}) =>
+  e.category === "other" && e.categoryOther?.trim()
+    ? e.categoryOther.trim()
+    : EXPENSE_CATEGORY_LABELS[e.category];
 
 export const TRIP_STATUS_LABELS: Record<TripStatus, string> = {
   pending: "Laukia sprendimo",
