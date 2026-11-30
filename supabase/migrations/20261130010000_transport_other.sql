@@ -4,7 +4,7 @@
 alter table public.trip_requests
   add column transport_other text not null default ''
     check (length(transport_other) <= 100),
-  add constraint trip_requests_transport_other_check
+  add constraint trip_requests_transport_other_required
     check (not ('other' = any (transports)) or length(trim(transport_other)) > 0);
 
 create or replace function public.resubmit_trip_request(p_id uuid, p_data jsonb)

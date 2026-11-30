@@ -16,7 +16,8 @@
         "monochromeImage": "./assets/icon-android-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.banancikas.dkivsmobile"
+      "package": "com.banancikas.dkivsmobile",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "favicon": "./assets/icon-favicon.png",

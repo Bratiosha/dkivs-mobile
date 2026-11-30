@@ -18,5 +18,5 @@ update public.trip_expenses
 alter table public.trip_expenses enable trigger audit_trip_expenses;
 
 alter table public.trip_expenses
-  add constraint trip_expenses_category_other_check
+  add constraint trip_expenses_category_other_required
     check (category <> 'other' or length(trim(category_other)) > 0);
