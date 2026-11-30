@@ -2,6 +2,7 @@ import { ROLE_LABELS, USER_STATUS_LABELS } from "@/constants/roles";
 import {
   EXPENSE_CATEGORY_LABELS,
   REPORT_STATUS_LABELS,
+  formatTransports,
   TRANSPORT_LABELS,
   TRIP_STATUS_LABELS,
 } from "@/constants/trips";
@@ -42,9 +43,17 @@ const TRIP_FIELDS: Record<
   expected_results: ["Laukiami rezultatai", text],
   start_date: ["Išvykimo data", text],
   end_date: ["Grįžimo data", text],
+  // Seni įrašai — transport (vienas), nauji — transports (sąrašas)
   transport: [
     "Transportas",
     (v) => TRANSPORT_LABELS[v as TransportType] ?? text(v),
+  ],
+  transports: [
+    "Transportas",
+    (v) =>
+      Array.isArray(v) && v.length
+        ? formatTransports(v as TransportType[])
+        : text(v),
   ],
   accommodation_needed: ["Reikia apgyvendinimo", yesNo],
   advance_needed: ["Prašo avanso", yesNo],

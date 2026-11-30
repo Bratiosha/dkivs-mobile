@@ -11,7 +11,7 @@ export interface CreateTripInput {
   startDate: string;
   /** YYYY-MM-DD */
   endDate: string;
-  transport: TransportType;
+  transports: TransportType[];
   accommodationNeeded: boolean;
   advanceNeeded: boolean;
   substitute: string;

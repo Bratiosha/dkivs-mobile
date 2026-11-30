@@ -19,14 +19,17 @@ interface FormChoiceFieldProps<T extends FieldValues> {
   name: Path<T>;
   label: string;
   choices: Choice[];
+  /** Keli pasirinkimai — reikšmė yra masyvas */
+  multiple?: boolean;
 }
 
-/** Vieno pasirinkimo laukas (mygtukai-žetonai), sujungtas su react-hook-form. */
+/** Vieno (arba kelių — multiple) pasirinkimo laukas (mygtukai-žetonai), sujungtas su react-hook-form. */
 export function FormChoiceField<T extends FieldValues>({
   control,
   name,
   label,
   choices,
+  multiple = false,
 }: FormChoiceFieldProps<T>) {
   return (
     <Controller
@@ -37,13 +40,24 @@ export function FormChoiceField<T extends FieldValues>({
           <FieldLabel>{label}</FieldLabel>
           <View className="flex-row flex-wrap gap-2">
             {choices.map((choice) => {
-              const selected = choice.value === value;
+              const list: string[] = Array.isArray(value) ? value : [];
+              const selected = multiple
+                ? list.includes(choice.value)
+                : choice.value === value;
+              const toggle = () =>
+                onChange(
+                  selected
+                    ? list.filter((v) => v !== choice.value)
+                    : [...list, choice.value],
+                );
               return (
                 <Pressable
                   key={choice.value}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  onPress={() => onChange(choice.value)}
+                  accessibilityRole={multiple ? "checkbox" : "radio"}
+                  accessibilityState={
+                    multiple ? { checked: selected } : { selected }
+                  }
+                  onPress={multiple ? toggle : () => onChange(choice.value)}
                   className={cn(
                     "rounded-lg border px-3.5 py-2.5",
                     selected

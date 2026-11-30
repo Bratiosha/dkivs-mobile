@@ -8,7 +8,7 @@ import type { ApprovalFilter, CreateTripInput } from "../types";
 // Du ryšiai su employees (pateikė / sprendė), todėl nurodomas FK pavadinimas
 const TRIP_SELECT = `
   id, reg_number, department_id, destination, country, purpose, description,
-  host_organization, expected_results, start_date, end_date, transport,
+  host_organization, expected_results, start_date, end_date, transports,
   accommodation_needed, advance_needed, substitute,
   cost_transport, cost_accommodation, cost_other, estimated_cost, notes,
   status, decided_at, decision_comment, created_at, first_approved_at, archived_at,
@@ -41,7 +41,7 @@ interface TripRow {
   expected_results: string;
   start_date: string;
   end_date: string;
-  transport: TripRequest["transport"];
+  transports: TripRequest["transports"];
   accommodation_needed: boolean;
   advance_needed: boolean;
   substitute: string;
@@ -100,7 +100,7 @@ const toTripRequest = (row: TripRow): TripRequest => ({
   expectedResults: row.expected_results,
   startDate: row.start_date,
   endDate: row.end_date,
-  transport: row.transport,
+  transports: row.transports,
   accommodationNeeded: row.accommodation_needed,
   advanceNeeded: row.advance_needed,
   substitute: row.substitute,
@@ -232,7 +232,7 @@ export const tripsApi = {
         expected_results: input.expectedResults,
         start_date: input.startDate,
         end_date: input.endDate,
-        transport: input.transport,
+        transports: input.transports,
         accommodation_needed: input.accommodationNeeded,
         advance_needed: input.advanceNeeded,
         substitute: input.substitute,
@@ -317,7 +317,7 @@ export const tripsApi = {
         expected_results: input.expectedResults,
         start_date: input.startDate,
         end_date: input.endDate,
-        transport: input.transport,
+        transports: input.transports,
         accommodation_needed: input.accommodationNeeded,
         advance_needed: input.advanceNeeded,
         substitute: input.substitute,

@@ -71,7 +71,8 @@ export interface TripRequest {
   startDate: string;
   /** YYYY-MM-DD */
   endDate: string;
-  transport: TransportType;
+  /** Vienas ar keli transporto būdai */
+  transports: TransportType[];
   accommodationNeeded: boolean;
   advanceNeeded: boolean;
   /** Kas pavaduos nesant */

@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui";
 import { Text } from "@/components/ui/Text";
 import {
   REPORT_STATUS_LABELS,
-  TRANSPORT_LABELS,
+  formatTransports,
   TRIP_STATUS_LABELS,
 } from "@/constants/trips";
 import type { TripRequest } from "@/types/domain";
@@ -152,7 +152,7 @@ export function TripCard({
         Nr. {trip.regNumber}
       </Text>
       <View className="flex-row gap-4">
-        <Field label="Transportas" value={TRANSPORT_LABELS[trip.transport]} />
+        <Field label="Transportas" value={formatTransports(trip.transports)} />
         <Field
           label="Planuota"
           value={

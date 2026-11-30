@@ -29,6 +29,10 @@ export const TRIP_STATUS_LABELS: Record<TripStatus, string> = {
   cancelled: "Atšaukta",
 };
 
+/** [„plane“, „public_transport“] → „Lėktuvas, Traukinys / autobusas“ */
+export const formatTransports = (list: TransportType[]) =>
+  list.map((t) => TRANSPORT_LABELS[t]).join(", ");
+
 export const TRANSPORT_LABELS: Record<TransportType, string> = {
   own_car: "Nuosavas automobilis",
   company_car: "Tarnybinis automobilis",

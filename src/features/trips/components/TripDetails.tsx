@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { Text } from "@/components/ui/Text";
 
 import { Badge, Card } from "@/components/ui";
-import { TRANSPORT_LABELS, TRIP_STATUS_LABELS } from "@/constants/trips";
+import { formatTransports, TRIP_STATUS_LABELS } from "@/constants/trips";
 import type { TripRequest } from "@/types/domain";
 import { daysBetween, formatDateRange } from "@/utils/date";
 import { getFullName } from "@/utils/user";
@@ -113,7 +113,7 @@ export function TripDetails({ trip }: { trip: TripRequest }) {
       </SectionCard>
 
       <SectionCard title="Kelionė">
-        <Field label="Transportas" value={TRANSPORT_LABELS[trip.transport]} />
+        <Field label="Transportas" value={formatTransports(trip.transports)} />
         <Field
           label="Reikia apgyvendinimo"
           value={yesNo(trip.accommodationNeeded)}

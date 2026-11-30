@@ -55,7 +55,7 @@ function defaultsFor(trip?: TripRequest): TripRequestFormValues {
       expectedResults: "",
       startDate: "",
       endDate: "",
-      transport: undefined as unknown as TransportType,
+      transports: [],
       accommodationNeeded: false,
       advanceNeeded: false,
       substitute: "",
@@ -74,7 +74,7 @@ function defaultsFor(trip?: TripRequest): TripRequestFormValues {
     expectedResults: trip.expectedResults,
     startDate: trip.startDate,
     endDate: trip.endDate,
-    transport: trip.transport,
+    transports: trip.transports,
     accommodationNeeded: trip.accommodationNeeded,
     advanceNeeded: trip.advanceNeeded,
     substitute: trip.substitute,
@@ -263,8 +263,9 @@ export function TripRequestForm({
       <Section title="Kelionė ir apgyvendinimas" />
       <FormChoiceField
         control={control}
-        name="transport"
-        label="Transportas"
+        name="transports"
+        label="Transportas (galima keli)"
+        multiple
         choices={TRANSPORT_CHOICES}
       />
       <FormSwitchField

@@ -1,7 +1,7 @@
 import {
   EXPENSE_CATEGORY_LABELS,
   REPORT_STATUS_LABELS,
-  TRANSPORT_LABELS,
+  formatTransports,
 } from "@/constants/trips";
 import type { Organization, TripExpense, TripRequest } from "@/types/domain";
 import { daysBetween, formatDateRange, todayIso } from "@/utils/date";
@@ -130,7 +130,7 @@ export function buildReportHtml({
     ${row("Komandiruotės vieta", `${trip.destination}, ${trip.country}`)}
     ${row("Laikotarpis", `${formatDateRange(trip.startDate, trip.endDate)} (${daysBetween(trip.startDate, trip.endDate)} d.)`)}
     ${row("Tikslas", trip.purpose)}
-    ${row("Transportas", TRANSPORT_LABELS[trip.transport])}
+    ${row("Transportas", formatTransports(trip.transports))}
     ${row("Patvirtino", trip.decidedBy ? `${getFullName(trip.decidedBy)}${trip.decidedAt ? `, ${formatDateTime(trip.decidedAt)}` : ""}` : "")}
     ${row("Ataskaitos būsena", REPORT_STATUS_LABELS[trip.reportStatus])}
     ${row("Pateikta", trip.reportSubmittedAt ? formatDateTime(trip.reportSubmittedAt) : "")}

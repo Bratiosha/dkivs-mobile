@@ -39,10 +39,17 @@ export const tripRequestSchema = z
       error: "Data negali būti praeityje",
     }),
     endDate: isoDate,
-    transport: z.enum(
-      ["own_car", "company_car", "plane", "public_transport", "other"],
-      { error: "Pasirinkite transportą" },
-    ),
+    transports: z
+      .array(
+        z.enum([
+          "own_car",
+          "company_car",
+          "plane",
+          "public_transport",
+          "other",
+        ]),
+      )
+      .min(1, { error: "Pasirinkite bent vieną transporto būdą" }),
     accommodationNeeded: z.boolean(),
     advanceNeeded: z.boolean(),
     substitute: z.string().trim(),

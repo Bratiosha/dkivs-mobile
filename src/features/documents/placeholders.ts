@@ -1,4 +1,4 @@
-import { TRANSPORT_LABELS } from "@/constants/trips";
+import { formatTransports } from "@/constants/trips";
 import type { Organization, TripRequest } from "@/types/domain";
 import { daysBetween, formatDateRange, todayIso } from "@/utils/date";
 import { getFullName } from "@/utils/user";
@@ -58,7 +58,7 @@ export const PLACEHOLDERS: {
   {
     key: "transportas",
     label: "Transportas",
-    value: (c) => TRANSPORT_LABELS[c.trip.transport],
+    value: (c) => formatTransports(c.trip.transports),
   },
   {
     key: "apgyvendinimas",
