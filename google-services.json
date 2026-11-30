@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "864808185145",
+    "project_id": "dkivs-mobile",
+    "storage_bucket": "dkivs-mobile.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:864808185145:android:1ec4dd1b79fe6d8868cce8",
+        "android_client_info": {
+          "package_name": "com.banancikas.dkivsmobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDBEKRiIgo-qDku-kmG1HhVcEk5ANFqyzU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

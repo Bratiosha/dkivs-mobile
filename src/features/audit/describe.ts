@@ -143,6 +143,9 @@ function describeTrip(e: AuditEntry): Omit<AuditEvent, "entry" | "version"> {
         ? "Archyvavo"
         : "Archyvuota automatiškai"
       : "Grąžino iš archyvo";
+  } else if (changed(o, n, "first_approved_by") && n.first_approved_by) {
+    title = "Patvirtino (1-as žingsnis)";
+    changes.push("Laukia antro patvirtinimo");
   } else if (changed(o, n, "advance_amount")) {
     title = n.advance_amount ? "Įrašė avansą" : "Pašalino avanso įrašą";
     changes.push(
